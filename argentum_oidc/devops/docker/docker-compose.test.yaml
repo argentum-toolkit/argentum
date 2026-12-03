@@ -1,0 +1,11 @@
+services:
+  service.oidc.db:
+    environment:
+      POSTGRES_DB: argentum_oidc_test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    ports:
+      - "127.0.0.1:55423:5432"
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql:rw,size=512m,noexec,nosuid,nodev

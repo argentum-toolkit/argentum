@@ -18,7 +18,7 @@ where
 #[component]
 pub fn NavBar<R: Routable + std::cmp::PartialEq>(props: NavBarProps<R>) -> Element {
     rsx! {
-        div { class: "w-30 max-w-full px-4 xl:mr-2 bold dark:text-white", {props.logo}}
+        div { class: "shrink-0 px-4 mr-6 bold whitespace-nowrap dark:text-white", {props.logo}}
 
         nav {
             class: "flex space-x-6 text-base-content",
