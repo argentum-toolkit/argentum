@@ -73,10 +73,43 @@ where
         "<h2>{}</h2>\
         <p><b>Name:</b> {}</p>\
         <p><b>Email:</b> {}</p>\
+        <p><b>Subject:</b> {}</p>\
         <p>{}</p>",
         escape(&subject, Html),
         escape(&name, Html),
         escape(&email, Html),
+        escape(&message.subject, Html),
         text,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use argentum_contact_us_business::entity::Message;
+    use argentum_standard_business::data_type::EmailAddress;
+    use jiff::Timestamp;
+
+    use super::build_body;
+
+    #[test]
+    fn includes_escaped_form_subject_in_body() {
+        let message = Message {
+            id: 1_u64,
+            user_id: None,
+            name: Some("Vital Leshchyk".to_string()),
+            email: Some(
+                EmailAddress::try_new("vitalleshchyk@gmail.com").expect("email should be valid"),
+            ),
+            subject: "Test <subject>".to_string(),
+            message: "Test message".to_string(),
+            created_at: Timestamp::now(),
+        };
+
+        let body = build_body(&message, None, "AllMy.pro");
+
+        assert!(
+            body.contains("Subject:</b> Test &#60;subject&#62;</p>"),
+            "unexpected email body: {body}"
+        );
+    }
 }
