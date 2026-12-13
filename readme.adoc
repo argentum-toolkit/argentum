@@ -166,6 +166,7 @@ cargo install dioxus-cli
 ** Correct error responses instead of 500
 ** implement code_verifier/challenge
 ** store auth tokens in secure http only cookies
+*** more verbose/obvious names for tokens (x_auth_token )
 *** Add CSRF protection*
 ** add support of refresh token
 ** revoke sesion after password reset

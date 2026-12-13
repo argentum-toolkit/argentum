@@ -15,19 +15,45 @@ pub(crate) fn AuthMenu<R: Routable + std::cmp::PartialEq>(props: AuthMenuProps<R
     use crate::security::ClientSideAuthenticator;
     use argentum_standard_ui::service::redirect;
     let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
+    let mut menu_open = use_signal(|| false);
+    let initial = props
+        .name
+        .chars()
+        .next()
+        .map(|c| c.to_uppercase().to_string())
+        .unwrap_or_default();
+
+    let dropdown_class = if menu_open() {
+        "dropdown dropdown-end dropdown-open sm:dropdown-hover"
+    } else {
+        "dropdown dropdown-end sm:dropdown-hover"
+    };
 
     rsx! {
-        div {
-            class: "dropdown dropdown-hover",
+        if menu_open() {
             div {
-                class: "m-1",
-                tabindex: "0",
+                class: "fixed inset-0 z-40",
+                onclick: move |_| menu_open.set(false),
+            }
+        }
+
+        div {
+            class: dropdown_class,
+            div {
+                class: "m-1 flex items-center",
                 role: "button",
-                    "Hello, {props.name}"
+                aria_label: "Account menu",
+                onclick: move |_| menu_open.set(!menu_open()),
+                span {
+                    class: "flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xl font-bold leading-none text-white sm:hidden",
+                    "{initial}"
+                }
+                span { class: "hidden sm:inline", "Hello, {props.name}" }
             }
             ul {
-                class: "dropdown-content menu bg-base-300 rounded-box z-1 w-52 p-2 shadow-sm",
+                class: "dropdown-content menu z-50 w-36 rounded-box bg-base-300 p-1 shadow-sm sm:w-52 sm:p-2",
                 tabindex: 0,
+                onclick: move |_| menu_open.set(false),
                 for (title, route) in props.links.iter() {
                     li {
                         Link { to: route.clone(), "{title}" }
