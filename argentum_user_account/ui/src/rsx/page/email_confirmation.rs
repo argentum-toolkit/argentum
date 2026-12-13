@@ -3,6 +3,7 @@ use dioxus::prelude::*;
 #[cfg(feature = "web")]
 enum Status {
     New,
+    Confirming,
     Failed(String),
     Success,
 }
@@ -34,28 +35,29 @@ pub fn EmailConfirmation(token: String) -> Element {
 
         let home_url = use_context::<HomePageUrl>().0;
 
-        let auth_token = {
-            use crate::security::ClientSideAuthenticator;
-
-            let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
-
-            authenticator
-                .read()
-                .get_token()
-                .expect("Can't get authentication token")
-        };
+        let authenticator = use_context::<Signal<crate::security::ClientSideAuthenticator>>();
 
         let mut status = use_signal(|| Status::New);
 
         let client = use_context::<Signal<Client>>();
 
-        use_resource(move || {
-            use argentum_rest_infrastructure::data_type::HttpRequest;
+        let on_confirm = move |_| {
+            if !matches!(*status.read(), Status::New) {
+                return;
+            }
+
+            let Some(auth_token) = authenticator.read().get_token() else {
+                status.set(Status::Failed("Not authenticated".to_string()));
+                return;
+            };
+
+            status.set(Status::Confirming);
 
             let token = token.clone();
-            let auth_token = auth_token.clone();
 
-            async move {
+            spawn(async move {
+                use argentum_rest_infrastructure::data_type::HttpRequest;
+
                 let req = MemberVerifiesEmailRequest::new(
                     EmailVerificationSchema::new(token.clone()),
                     MemberVerifiesEmailParams::new(
@@ -79,11 +81,28 @@ pub fn EmailConfirmation(token: String) -> Element {
                     },
                     Err(e) => status.set(Status::Failed(e)),
                 }
-            }
-        });
+            });
+        };
 
         match &*status.read() {
             Status::New => rsx! {
+                section {
+                    div { class: "container",
+                        div { class: "pb-40 sm:max-w-sm",
+                            h2 { "Email Confirmation" }
+                            p { class: "text-center text-sm mt-10",
+                                "Click the button below to confirm your email address."
+                            }
+                            button {
+                                class: "btn btn-primary mt-6",
+                                onclick: on_confirm,
+                                "Confirm Email Address"
+                            }
+                        }
+                    }
+                }
+            },
+            Status::Confirming => rsx! {
                 "Confirming email...",
             },
             Status::Failed(err) => rsx! {
