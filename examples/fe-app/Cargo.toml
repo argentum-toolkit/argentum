@@ -36,7 +36,7 @@ async-trait = "0.1.*"
 dioxus = { version = "0.7.*", features = ["fullstack", "router"] }
 dioxus-logger = "0.7.*"
 
-getrandom = { version = "0.4.1", features = ["wasm_js"] }
+getrandom = { version = "0.4.*", features = ["wasm_js"] }
 
 uuid = { version = "1.*", features = ["serde", "v4", "js"] }
 

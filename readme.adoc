@@ -148,13 +148,9 @@ cargo install dioxus-cli
 
 === V0.4
 
-* devops
-** use includes in docker-compose.yaml
-
 * Email confirmation security
 ** Require explicit user action (button click) before confirming email
 ** Prevent automatic confirmation when email client prefetches/opens link
-** Add CSRF protection to email verification endpoint
 
 
 * Convention-based module registration
@@ -170,7 +166,11 @@ cargo install dioxus-cli
 ** Correct error responses instead of 500
 ** implement code_verifier/challenge
 ** store auth tokens in secure http only cookies
+*** Add CSRF protection*
 ** add support of refresh token
+** revoke sesion after password reset
+** better cryptographic token generator
+** check if logout revokes session
 
 * Component generator
 ** add examples into readme.adoc
@@ -196,7 +196,6 @@ cargo install dioxus-cli
 ** other?
 
 * New type for Password
-* run docker images as a local user
 * OpenTelemetry
 
 * notifications
