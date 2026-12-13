@@ -148,18 +148,7 @@ cargo install dioxus-cli
 
 === V0.4
 
-* Email confirmation security
-** Require explicit user action (button click) before confirming email
-** Prevent automatic confirmation when email client prefetches/opens link
-
-
-* Convention-based module registration
-** Add explicit `Application`/`Module` API above `Container`.
-** Standardize module registration for business, infrastructure, REST and UI.
-** Migrate the example and update the component generator.
-
 * User account
-** remove account functionallity
 ** implement FE
 
 * OIDC
@@ -190,11 +179,22 @@ cargo install dioxus-cli
 * DB
 ** ?Foreign key for session
 
-* behavior tests
-
 * documentation
 ** ADR
 ** other?
+
+
+=== V0.5
+
+* Add changelog
+
+* Convention-based module registration
+** Add explicit `Application`/`Module` API above `Container`.
+** Standardize module registration for business, infrastructure, REST and UI.
+** Migrate the example and update the component generator.
+
+* behavior tests
+
 
 * New type for Password
 * OpenTelemetry
