@@ -133,14 +133,14 @@ pub fn user_account_business_provide<I, L>(
     let email_product_name = product_name.clone();
     let email_confirmation_url = email_confirmation_front_url.clone();
     container.provide_factory::<EmailConfirmationInitiator<I>, _>(move |c| {
-        let member_token_generator = c.resolve::<dyn MemberGeneratorTrait<Id = I>>()?;
+        let guest_token_generator = c.resolve::<dyn GuestGeneratorTrait<Id = I>>()?;
         let email_confirmation_token_repository =
             c.resolve::<dyn EmailConfirmationTokenRepositoryTrait<Id = I>>()?;
 
         let notifier = c.resolve::<dyn NotifierTrait<Id = I>>()?;
 
         Ok(Arc::new(EmailConfirmationInitiator::new(
-            member_token_generator,
+            guest_token_generator,
             email_confirmation_token_repository,
             notifier,
             &email_product_name,

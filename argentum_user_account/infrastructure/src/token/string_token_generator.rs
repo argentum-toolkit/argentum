@@ -1,6 +1,6 @@
 use argentum_standard_infrastructure::data_type::unique_id::UniqueId;
 use argentum_user_account_business::token::{GuestGeneratorTrait, MemberGeneratorTrait};
-use fastrand;
+use uuid::Uuid;
 
 pub struct StringTokenGenerator {}
 
@@ -11,43 +11,47 @@ impl StringTokenGenerator {
     }
 }
 
+fn secure_token() -> String {
+    // Three UUIDv4 values provide 366 bits of entropy from the OS random source.
+    format!(
+        "{}{}{}",
+        Uuid::new_v4().simple(),
+        Uuid::new_v4().simple(),
+        Uuid::new_v4().simple()
+    )
+}
+
 impl MemberGeneratorTrait for StringTokenGenerator {
     type Id = UniqueId;
 
     fn generate(&self, _user_id: Self::Id) -> String {
-        const CHARSET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ\
-                                abcdefghijklmnopqrstuvwxyz\
-                                0123456789-_";
-
-        let len: usize = fastrand::usize(30..=500);
-
-        let token: String = (0..len)
-            .map(|_| {
-                let idx = fastrand::usize(0..=CHARSET.len() - 1);
-                CHARSET[idx] as char
-            })
-            .collect();
-
-        token
+        secure_token()
     }
 }
+
 impl GuestGeneratorTrait for StringTokenGenerator {
     type Id = UniqueId;
 
     fn generate(&self, _user_id: Self::Id) -> String {
-        const CHARSET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ\
-                                abcdefghijklmnopqrstuvwxyz\
-                                0123456789-_";
+        secure_token()
+    }
+}
 
-        let len: usize = fastrand::usize(30..=500);
+#[cfg(test)]
+mod tests {
+    use super::StringTokenGenerator;
+    use argentum_standard_infrastructure::data_type::unique_id::UniqueId;
+    use argentum_user_account_business::token::GuestGeneratorTrait;
 
-        let token: String = (0..len)
-            .map(|_| {
-                let idx = fastrand::usize(0..=CHARSET.len() - 1);
-                CHARSET[idx] as char
-            })
-            .collect();
+    #[test]
+    fn generates_fixed_length_unique_tokens() {
+        let generator = StringTokenGenerator::new();
+        let user_id = UniqueId::new();
+        let token1 = generator.generate(user_id);
+        let token2 = generator.generate(user_id);
 
-        token
+        assert_eq!(token1.len(), 96);
+        assert_ne!(token1, token2);
+        assert!(token1.bytes().all(|byte| byte.is_ascii_hexdigit()));
     }
 }

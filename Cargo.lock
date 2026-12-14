@@ -637,7 +637,6 @@ dependencies = [
  "argentum_user_business",
  "async-trait",
  "base64 0.22.1",
- "fastrand",
  "futures",
  "jiff",
  "jiff-sqlx",
