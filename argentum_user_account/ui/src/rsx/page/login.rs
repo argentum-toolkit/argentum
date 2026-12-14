@@ -9,18 +9,20 @@ use crate::AdditionalLoginBlock;
 #[component]
 pub fn Login() -> Element {
     #[cfg(feature = "web")]
-    let auth_token = {
+    let mut auth_token: Signal<Option<String>> = use_signal(|| None);
+
+    #[cfg(not(feature = "web"))]
+    let auth_token: Signal<Option<String>> = use_signal(|| None);
+
+    #[cfg(feature = "web")]
+    {
         use crate::security::ClientSideAuthenticator;
         let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
 
-        authenticator
-            .read()
-            .get_token()
-            .expect("Can't get authentication token")
-    };
-
-    #[cfg(not(feature = "web"))]
-    let auth_token = "Server side rendering cant't work with authentication tokens".to_string();
+        use_effect(move || {
+            auth_token.set(authenticator.read().get_token());
+        });
+    }
 
     #[cfg(feature = "web")]
     let callbacks = {
@@ -65,9 +67,13 @@ pub fn Login() -> Element {
                 div { class:"pb-40 w-full max-w-sm",
                     h2 { "Sign in to your account" }
 
-                    MemberLoginsWithPasswordForm {
-                        processor,
-                        auth_token,
+                    if let Some(auth_token) = auth_token() {
+                        MemberLoginsWithPasswordForm {
+                            processor,
+                            auth_token,
+                        }
+                    } else {
+                        p { "Preparing secure sign-in..." }
                     }
 
                     div { class: "text-base mt-10",

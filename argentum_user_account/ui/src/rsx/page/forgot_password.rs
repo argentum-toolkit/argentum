@@ -7,23 +7,21 @@ use dioxus::prelude::*;
 #[component]
 pub fn ForgotPassword() -> Element {
     let mut success = use_signal(|| false);
-    let auth_token = {
-        #[cfg(feature = "web")]
-        {
-            use crate::security::ClientSideAuthenticator;
-            let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
+    #[cfg(feature = "web")]
+    let mut auth_token: Signal<Option<String>> = use_signal(|| None);
 
-            authenticator
-                .read()
-                .get_token()
-                .expect("Can't get authentication token")
-        }
+    #[cfg(not(feature = "web"))]
+    let auth_token: Signal<Option<String>> = use_signal(|| None);
 
-        #[cfg(not(feature = "web"))]
-        {
-            "Server side rendering can't submit forms".to_string()
-        }
-    };
+    #[cfg(feature = "web")]
+    {
+        use crate::security::ClientSideAuthenticator;
+        let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
+
+        use_effect(move || {
+            auth_token.set(authenticator.read().get_token());
+        });
+    }
 
     let on_empty_ok = EventHandler::new(move |_| {
         success.set(true);
@@ -51,12 +49,16 @@ pub fn ForgotPassword() -> Element {
                             a { class: "text-primary hover:underline", href: "/user-account/login", "Back to sign in" }
                         }
                     } else {
-                        div { class: "[&_form>div:last-child]:flex [&_form>div:last-child]:justify-center",
-                            GuestRequestsRestoreTokenForm {
-                                processor,
-                                auth_token,
-                                request_restore_token_schema: None,
+                        if let Some(auth_token) = auth_token() {
+                            div { class: "[&_form>div:last-child]:flex [&_form>div:last-child]:justify-center",
+                                GuestRequestsRestoreTokenForm {
+                                    processor,
+                                    auth_token,
+                                    request_restore_token_schema: None,
+                                }
                             }
+                        } else {
+                            p { "Preparing secure password reset..." }
                         }
 
                         p { class: "text-xs text-base-content/60 mt-5",

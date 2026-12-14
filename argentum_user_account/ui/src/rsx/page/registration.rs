@@ -14,18 +14,20 @@ pub fn Registration() -> Element {
     let mut success: Signal<Option<&str>> = use_signal(|| None);
 
     #[cfg(feature = "web")]
-    let auth_token = {
+    let mut auth_token: Signal<Option<String>> = use_signal(|| None);
+
+    #[cfg(not(feature = "web"))]
+    let auth_token: Signal<Option<String>> = use_signal(|| None);
+
+    #[cfg(feature = "web")]
+    {
         use crate::security::ClientSideAuthenticator;
         let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
 
-        authenticator
-            .read()
-            .get_token()
-            .expect("Can't get authentication token")
-    };
-
-    #[cfg(not(feature = "web"))]
-    let auth_token = "Server side rendering cant't work with authentication tokens".to_string();
+        use_effect(move || {
+            auth_token.set(authenticator.read().get_token());
+        });
+    }
 
     let on_member_registered_successfully = EventHandler::new(
         move |_response: MemberRegisteredSuccessfullyResponse| {
@@ -63,9 +65,13 @@ pub fn Registration() -> Element {
                             }
                         },
                         None => rsx! {
-                            MemberRegistersWithPasswordForm {
-                                processor,
-                                auth_token,
+                            if let Some(auth_token) = auth_token() {
+                                MemberRegistersWithPasswordForm {
+                                    processor,
+                                    auth_token,
+                                }
+                            } else {
+                                p { "Preparing secure registration..." }
                             }
 
                             div { class: "text-center text-sm mt-10",

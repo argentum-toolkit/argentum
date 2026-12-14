@@ -34,8 +34,10 @@ pub fn di_init(user_account_server_url: &str) -> Result<(), String> {
         use_context_provider(|| Signal::new(auth));
 
         spawn(async move {
-            let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
-            authenticator().init().await;
+            let mut authenticator = use_context::<Signal<ClientSideAuthenticator>>();
+            let initialized_authenticator = authenticator.read().clone();
+            initialized_authenticator.init().await;
+            authenticator.set(initialized_authenticator);
         });
     }
 
