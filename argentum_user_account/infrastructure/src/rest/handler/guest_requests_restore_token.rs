@@ -1,6 +1,6 @@
 use crate::rest::transformer::DtoToGuestRequestsRestoreTokenParams;
 use argentum_log_business::LoggerTrait;
-use argentum_rest_infrastructure::data_type::error::{Conflict, HttpError, InternalServerError};
+use argentum_rest_infrastructure::data_type::error::{HttpError, InternalServerError};
 use argentum_standard_business::data_type::id::Id;
 use argentum_user_account_business::use_case::restore_password::error::RestorePasswordError;
 use argentum_user_account_business::use_case::restore_password::guest_requests_restore_token::GuestRequestsRestoreTokenUc;
@@ -69,7 +69,9 @@ where
                 RestorePasswordError::UserNotFoundError => {
                     self.logger.warning(format!("{e:?}"));
 
-                    Err(HttpError::Conflict(Conflict::new(Box::new(e))))
+                    Ok(GuestRequestsRestoreTokenOperationResponseEnum::Status200(
+                        EmptyOkResponse::new_application_json(EmptyResponse::new()),
+                    ))
                 }
                 _ => Err(HttpError::InternalServerError(InternalServerError::new(
                     Arc::new(e),

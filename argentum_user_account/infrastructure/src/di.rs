@@ -71,6 +71,10 @@ where
 
     let connection_url = connection_url.into();
     let member_jwt_token_secret = member_jwt_token_secret.into();
+    let member_token_generator = Arc::new(JwtTokenGenerator::try_new(
+        &member_jwt_token_secret,
+        member_jwt_token_ttl,
+    )?);
     let pool = PgPoolOptions::new()
         .max_connections(max_db_connections)
         .min_connections(2)
@@ -109,10 +113,7 @@ where
     });
 
     container.provide_factory::<dyn MemberGeneratorTrait<Id = UniqueId>, _>(move |_c| {
-        Ok(Arc::new(JwtTokenGenerator::new(
-            &member_jwt_token_secret,
-            member_jwt_token_ttl,
-        )))
+        Ok(member_token_generator.clone())
     });
 
     container.provide_factory::<dyn GuestRegistersTrait<Id = UniqueId>, _>(|c| {
