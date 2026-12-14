@@ -148,9 +148,6 @@ cargo install dioxus-cli
 
 === V0.4
 
-* User account
-** implement FE
-
 * OIDC
 ** Correct error responses instead of 500
 ** implement code_verifier/challenge
@@ -161,6 +158,7 @@ cargo install dioxus-cli
 ** revoke sesion after password reset
 ** better cryptographic token generator
 ** check if logout revokes session
+** change/set password
 
 * Component generator
 ** add examples into readme.adoc
@@ -187,6 +185,10 @@ cargo install dioxus-cli
 === V0.5
 
 * Add changelog
+
+* User
+** change name functionallity
+** change email?
 
 * Convention-based module registration
 ** Add explicit `Application`/`Module` API above `Container`.
