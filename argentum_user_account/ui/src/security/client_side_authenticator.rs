@@ -11,6 +11,7 @@ use argentum_user_account_rest::client::Client;
 pub struct ClientSideAuthenticator {
     client: Rc<Client>,
     security_repository: Rc<SecurityRepository>,
+    initialization_error: Option<String>,
 }
 
 impl ClientSideAuthenticator {
@@ -18,20 +19,25 @@ impl ClientSideAuthenticator {
         Self {
             client,
             security_repository,
+            initialization_error: None,
         }
     }
 
-    pub async fn init(&self) {
+    pub async fn init(&self) -> Result<(), String> {
         if self.security_repository.read().is_none() {
-            let res = self.fetch_new_guest_token().await;
-
-            match res {
-                Ok(token) => {
-                    self.security_repository.save(Security::Guest(token));
-                }
-                _ => todo!(),
-            };
+            let token = self.fetch_new_guest_token().await?;
+            self.security_repository.save(Security::Guest(token));
         }
+
+        Ok(())
+    }
+
+    pub fn set_initialization_result(&mut self, result: Result<(), String>) {
+        self.initialization_error = result.err();
+    }
+
+    pub fn initialization_error(&self) -> Option<&str> {
+        self.initialization_error.as_deref()
     }
 
     pub async fn fetch_new_guest_token(&self) -> Result<std::string::String, std::string::String> {
