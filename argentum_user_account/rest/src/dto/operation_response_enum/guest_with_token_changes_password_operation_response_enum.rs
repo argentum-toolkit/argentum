@@ -4,11 +4,13 @@ use http::StatusCode;
 use crate::dto::response::EmptyOkResponse;
 use crate::dto::response::Status400Response;
 use crate::dto::response::Status401Response;
+use crate::dto::response::Status422Response;
 
 pub enum GuestWithTokenChangesPasswordOperationResponseEnum {
     Status200(EmptyOkResponse),
     Status400(Status400Response),
     Status401(Status401Response),
+    Status422(Status422Response),
 }
 
 impl GuestWithTokenChangesPasswordOperationResponseEnum {
@@ -23,6 +25,9 @@ impl GuestWithTokenChangesPasswordOperationResponseEnum {
             Self::Status401(_) => {
                 StatusCode::from_u16(401).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR)
             }
+            Self::Status422(_) => {
+                StatusCode::from_u16(422).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR)
+            }
         }
     }
 
@@ -31,6 +36,7 @@ impl GuestWithTokenChangesPasswordOperationResponseEnum {
             Self::Status200(r) => r.to_content_type_response_trait(),
             Self::Status400(r) => r.to_content_type_response_trait(),
             Self::Status401(r) => r.to_content_type_response_trait(),
+            Self::Status422(r) => r.to_content_type_response_trait(),
         }
     }
 }

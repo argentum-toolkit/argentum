@@ -6,6 +6,7 @@ mod status_204_response;
 mod status_400_response;
 mod status_401_response;
 mod status_409_response;
+mod status_422_response;
 
 pub use empty_ok_response::EmptyOkResponse;
 pub use guest_registered_successfully_response::GuestRegisteredSuccessfullyResponse;
@@ -15,3 +16,4 @@ pub use status_204_response::Status204Response;
 pub use status_400_response::Status400Response;
 pub use status_401_response::Status401Response;
 pub use status_409_response::Status409Response;
+pub use status_422_response::Status422Response;

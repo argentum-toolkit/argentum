@@ -96,6 +96,7 @@ impl GuestWithTokenChangesPasswordFormProcessor {
 
         use crate::dto::response::Status400Response;
         use crate::dto::response::Status401Response;
+        use crate::dto::response::Status422Response;
 
         disabled.set(true);
         errors.set(vec![]);
@@ -131,6 +132,16 @@ impl GuestWithTokenChangesPasswordFormProcessor {
                 },
                 GuestWithTokenChangesPasswordOperationResponseEnum::Status401(r) => match r {
                     Status401Response::ApplicationProblemJson(j) => {
+                        let _ = self.extract_errors_from_problem_details(
+                            j.0.clone(),
+                            errors,
+                            violations,
+                            disabled,
+                        );
+                    }
+                },
+                GuestWithTokenChangesPasswordOperationResponseEnum::Status422(r) => match r {
+                    Status422Response::ApplicationProblemJson(j) => {
                         let _ = self.extract_errors_from_problem_details(
                             j.0.clone(),
                             errors,

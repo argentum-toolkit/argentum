@@ -163,6 +163,8 @@ paths:
           $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
+        '422':
+          $ref: '#/components/responses/422'
       x-ag-form:
         submit-label: Change password
   /user-account/restore-password/token-request:
@@ -492,6 +494,12 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
       description: Conflict
+    '422':
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+      description: Unprocessable Entity
     EmptyOk:
       content:
         application/json:
