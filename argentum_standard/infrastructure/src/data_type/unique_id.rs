@@ -10,7 +10,7 @@ pub struct UniqueId(Uuid);
 
 impl UniqueId {
     pub fn new() -> Self {
-        UniqueId(Uuid::new_v4())
+        UniqueId(Uuid::now_v7())
     }
 
     pub fn as_id<I>(self) -> I
@@ -59,19 +59,22 @@ impl IdFactory for UniqueIdFactory {
     type Id = UniqueId;
 
     fn create(&self) -> UniqueId {
-        UniqueId(Uuid::new_v4())
+        UniqueId(Uuid::now_v7())
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::data_type::unique_id::UniqueIdFactory;
+    use crate::data_type::unique_id::{UniqueId, UniqueIdFactory};
     use argentum_standard_business::data_type::id::IdFactory;
 
     #[test]
-    fn test_factory_create() {
-        let f = UniqueIdFactory {};
-        f.create();
+    fn test_generated_ids_use_version_7() {
+        let id = UniqueId::new();
+        let factory_id = UniqueIdFactory {}.create();
+
+        assert_eq!(id.0.get_version_num(), 7);
+        assert_eq!(factory_id.0.get_version_num(), 7);
     }
 
     #[test]
