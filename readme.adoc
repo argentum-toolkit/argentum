@@ -201,6 +201,11 @@ cargo install dioxus-cli
 * New type for Password
 * OpenTelemetry
 
+* REST server operational behavior
+** Document and configure request/connection timeouts
+** Document and configure request body size limits
+** Implement graceful shutdown
+
 * notifications
 * macro for creation Id types (for user, for account for event)
 
