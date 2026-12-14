@@ -43,12 +43,16 @@ where
     }
 
     fn build_slug(id: I, name: &Name) -> String {
-        let mut parts = vec![name.first.to_string()];
+        let mut parts = vec![Self::slug_part(&name.first.to_string())];
         if let Some(last) = &name.last {
-            parts.push(last.to_string());
+            parts.push(Self::slug_part(&last.to_string()));
         }
         parts.push(id.to_string());
         parts.join("-")
+    }
+
+    fn slug_part(value: &str) -> String {
+        value.split_whitespace().collect::<Vec<_>>().join("-")
     }
 }
 
@@ -126,6 +130,15 @@ mod tests {
         let member = Member::new(7u64, name, email(), true);
 
         assert_eq!(member.slug, "Lucian-Fisher-7");
+    }
+
+    #[test]
+    fn test_new_slug_replaces_whitespace_in_name_parts_with_single_hyphens() {
+        let name = Name::new(part("  Vital   Leshchyk\t"), Some(part("Van  Dyke")), None);
+
+        let member = Member::new(7u64, name, email(), true);
+
+        assert_eq!(member.slug, "Vital-Leshchyk-Van-Dyke-7");
     }
 
     #[test]

@@ -20,7 +20,7 @@ pub(crate) fn Shell(main_class: &'static str, children: Element) -> Element {
             class: "flex flex-col min-h-screen justify-between items-center bg-base-100 dark:bg-base-900 shadow",
             "data-theme": theme_class(),
             header {
-                class: "navbar bg-base-200 shadow-md",
+                class: "navbar relative bg-base-200 shadow-md",
                 NavBar {
                     logo: rsx! { "LOGO" },
                     auth: AuthBarProps {

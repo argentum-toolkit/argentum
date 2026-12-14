@@ -2,7 +2,9 @@ use dioxus::prelude::*;
 
 #[cfg(feature = "web")]
 enum Status {
+    NotMounted,
     New,
+    Confirming,
     Failed(String),
     Success,
 }
@@ -17,7 +19,7 @@ pub fn EmailConfirmation(token: String) -> Element {
         use argentum_rest_infrastructure::data_type::{
             AuthHeaderParams, EmptyQueryParams, HttpParams,
         };
-        use argentum_standard_ui::{HomePageUrl, rsx::component::ErrorBlock};
+        use argentum_standard_ui::{HomePageUrl, LoginUrl, rsx::component::ErrorBlock};
         use argentum_user_account_rest::{
             client::Client,
             dto::{
@@ -33,29 +35,34 @@ pub fn EmailConfirmation(token: String) -> Element {
         use argentum_user_account_rest::dto::response::Status401Response::ApplicationProblemJson as Status401ApplicationProblemJson;
 
         let home_url = use_context::<HomePageUrl>().0;
+        let login_url = use_context::<LoginUrl>().0;
 
-        let auth_token = {
-            use crate::security::ClientSideAuthenticator;
+        let authenticator = use_context::<Signal<crate::security::ClientSideAuthenticator>>();
 
-            let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
-
-            authenticator
-                .read()
-                .get_token()
-                .expect("Can't get authentication token")
-        };
-
-        let mut status = use_signal(|| Status::New);
+        let mut status = use_signal(|| Status::NotMounted);
+        use_effect(move || {
+            status.set(Status::New);
+        });
 
         let client = use_context::<Signal<Client>>();
 
-        use_resource(move || {
-            use argentum_rest_infrastructure::data_type::HttpRequest;
+        let on_confirm = move |_| {
+            if !matches!(*status.read(), Status::New) {
+                return;
+            }
+
+            let Some(auth_token) = authenticator.read().get_token() else {
+                status.set(Status::Failed("Not authenticated".to_string()));
+                return;
+            };
+
+            status.set(Status::Confirming);
 
             let token = token.clone();
-            let auth_token = auth_token.clone();
 
-            async move {
+            spawn(async move {
+                use argentum_rest_infrastructure::data_type::HttpRequest;
+
                 let req = MemberVerifiesEmailRequest::new(
                     EmailVerificationSchema::new(token.clone()),
                     MemberVerifiesEmailParams::new(
@@ -79,12 +86,34 @@ pub fn EmailConfirmation(token: String) -> Element {
                     },
                     Err(e) => status.set(Status::Failed(e)),
                 }
-            }
-        });
+            });
+        };
 
         match &*status.read() {
+            Status::NotMounted => rsx! {},
             Status::New => rsx! {
-                "Confirming email...",
+                section {
+                    div { class: "container flex justify-center",
+                        div { class: "pb-40 w-full max-w-sm text-center",
+                            h2 { "Email Confirmation" }
+                            p { class: "text-center text-sm mt-10",
+                                "Click the button below to confirm your email address."
+                            }
+                            button {
+                                class: "btn btn-primary mt-6",
+                                onclick: on_confirm,
+                                "Confirm Email Address"
+                            }
+                        }
+                    }
+                }
+            },
+            Status::Confirming => rsx! {
+                section {
+                    div { class: "container flex justify-center",
+                        p { class: "w-full max-w-sm text-center", "Confirming email..." }
+                    }
+                }
             },
             Status::Failed(err) => rsx! {
                 ErrorBlock { errors: vec![format!("Can't verify email: {}", err)]}
@@ -95,11 +124,14 @@ pub fn EmailConfirmation(token: String) -> Element {
             },
             Status::Success => rsx! {
                 section {
-                    div { class: "container",
-                        div { class: "pb-40 sm:max-w-sm",
+                    div { class: "container flex justify-center",
+                        div { class: "pb-40 w-full max-w-sm text-center",
                             h2 { "Email Confirmation" }
-                            p { class: "text-center text-sm mt-10",
+                            p { class: "text-sm mt-10",
                                 "Your email has been confirmed successfully."
+                            }
+                            div { class: "text-sm mt-5",
+                                Link { class: "text-primary hover:underline", to: login_url, "Sign In" }
                             }
                         }
                     }

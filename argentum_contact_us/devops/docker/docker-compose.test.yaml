@@ -1,0 +1,11 @@
+services:
+  service.contact_us.db:
+    environment:
+      POSTGRES_DB: argentum_contact_us_test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    ports:
+      - "127.0.0.1:55424:5432"
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql:rw,size=512m,noexec,nosuid,nodev

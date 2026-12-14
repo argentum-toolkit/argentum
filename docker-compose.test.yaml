@@ -1,0 +1,31 @@
+include:
+  - path:
+      - ./devops/docker/api-dev/docker-compose.yaml
+
+  - path:
+      - ./devops/docker/cors-dev/docker-compose.yaml
+
+  - path:
+      - ./devops/docker/mailhog-dev/docker-compose.yaml
+
+  - path:
+      - ./devops/docker/open-api-dev/docker-compose.yaml
+
+  - path:
+      - ./devops/docker/builder/docker-compose.yaml
+
+  - path:
+      - ./argentum_user/devops/docker/docker-compose.yaml
+      - ./argentum_user/devops/docker/docker-compose.test.yaml
+
+  - path:
+      - ./argentum_user_account/devops/docker/docker-compose.yaml
+      - ./argentum_user_account/devops/docker/docker-compose.test.yaml
+
+  - path:
+      - ./argentum_oidc/devops/docker/docker-compose.yaml
+      - ./argentum_oidc/devops/docker/docker-compose.test.yaml
+
+  - path:
+      - ./argentum_contact_us/devops/docker/docker-compose.yaml
+      - ./argentum_contact_us/devops/docker/docker-compose.test.yaml
