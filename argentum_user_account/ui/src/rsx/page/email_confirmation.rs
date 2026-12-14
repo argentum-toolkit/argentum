@@ -2,6 +2,7 @@ use dioxus::prelude::*;
 
 #[cfg(feature = "web")]
 enum Status {
+    NotMounted,
     New,
     Confirming,
     Failed(String),
@@ -18,7 +19,7 @@ pub fn EmailConfirmation(token: String) -> Element {
         use argentum_rest_infrastructure::data_type::{
             AuthHeaderParams, EmptyQueryParams, HttpParams,
         };
-        use argentum_standard_ui::{HomePageUrl, rsx::component::ErrorBlock};
+        use argentum_standard_ui::{HomePageUrl, LoginUrl, rsx::component::ErrorBlock};
         use argentum_user_account_rest::{
             client::Client,
             dto::{
@@ -34,10 +35,14 @@ pub fn EmailConfirmation(token: String) -> Element {
         use argentum_user_account_rest::dto::response::Status401Response::ApplicationProblemJson as Status401ApplicationProblemJson;
 
         let home_url = use_context::<HomePageUrl>().0;
+        let login_url = use_context::<LoginUrl>().0;
 
         let authenticator = use_context::<Signal<crate::security::ClientSideAuthenticator>>();
 
-        let mut status = use_signal(|| Status::New);
+        let mut status = use_signal(|| Status::NotMounted);
+        use_effect(move || {
+            status.set(Status::New);
+        });
 
         let client = use_context::<Signal<Client>>();
 
@@ -85,10 +90,11 @@ pub fn EmailConfirmation(token: String) -> Element {
         };
 
         match &*status.read() {
+            Status::NotMounted => rsx! {},
             Status::New => rsx! {
                 section {
-                    div { class: "container",
-                        div { class: "pb-40 sm:max-w-sm",
+                    div { class: "container flex justify-center",
+                        div { class: "pb-40 w-full max-w-sm text-center",
                             h2 { "Email Confirmation" }
                             p { class: "text-center text-sm mt-10",
                                 "Click the button below to confirm your email address."
@@ -103,7 +109,11 @@ pub fn EmailConfirmation(token: String) -> Element {
                 }
             },
             Status::Confirming => rsx! {
-                "Confirming email...",
+                section {
+                    div { class: "container flex justify-center",
+                        p { class: "w-full max-w-sm text-center", "Confirming email..." }
+                    }
+                }
             },
             Status::Failed(err) => rsx! {
                 ErrorBlock { errors: vec![format!("Can't verify email: {}", err)]}
@@ -114,11 +124,14 @@ pub fn EmailConfirmation(token: String) -> Element {
             },
             Status::Success => rsx! {
                 section {
-                    div { class: "container",
-                        div { class: "pb-40 sm:max-w-sm",
+                    div { class: "container flex justify-center",
+                        div { class: "pb-40 w-full max-w-sm text-center",
                             h2 { "Email Confirmation" }
-                            p { class: "text-center text-sm mt-10",
+                            p { class: "text-sm mt-10",
                                 "Your email has been confirmed successfully."
+                            }
+                            div { class: "text-sm mt-5",
+                                Link { class: "text-primary hover:underline", to: login_url, "Sign In" }
                             }
                         }
                     }

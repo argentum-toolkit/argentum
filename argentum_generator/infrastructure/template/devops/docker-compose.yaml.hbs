@@ -1,6 +1,6 @@
 services:
   service.{{componentName}}.db:
-    image: "postgres:18.0-alpine"
+    image: "postgres:19.0-alpine"
     environment:
       - POSTGRES_DB=${POSTGRES_DB_FOR_{{upper_snake projectPrefix}}_{{upper_snake componentName}}}
       - POSTGRES_USER=${POSTGRES_USER}
