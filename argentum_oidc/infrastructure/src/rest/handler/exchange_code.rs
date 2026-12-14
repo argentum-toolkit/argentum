@@ -1,6 +1,7 @@
 use argentum_log_business::LoggerTrait;
 use argentum_oidc_business::{
-    service::code_exchanger::CodeExchangerError, use_case::UserExchangesCodeToTokenUc,
+    service::{code_exchanger::CodeExchangerError, provider::ProviderError},
+    use_case::UserExchangesCodeToTokenUc,
 };
 use argentum_oidc_rest::{
     dto::{
@@ -10,12 +11,22 @@ use argentum_oidc_rest::{
     server::handler::ExchangeCodeTrait,
 };
 use argentum_rest_infrastructure::data_type::error::{
-    HttpError, InternalServerError, Unauthorized,
+    BadRequestError, HttpError, InternalServerError, Unauthorized,
 };
+use argentum_standard_business::invariant_violation::Violations;
 use argentum_standard_infrastructure::data_type::unique_id::UniqueId;
 use argentum_user_business::entity::user::User;
 use async_trait::async_trait;
 use std::sync::Arc;
+
+fn bad_request(message: String) -> HttpError {
+    HttpError::BadRequest(BadRequestError::new(
+        Violations::new(vec![message], None),
+        Violations::new(vec![], None),
+        Violations::new(vec![], None),
+        Violations::new(vec![], None),
+    ))
+}
 
 pub struct ExchangeCodeHandler<L>
 where
@@ -68,6 +79,14 @@ where
             Err(e) => match e {
                 CodeExchangerError::TokenData(s) => {
                     Err(HttpError::Unauthorized(Unauthorized::new(&s)))
+                }
+                CodeExchangerError::OidcProviderNotFound(provider) => {
+                    Err(bad_request(format!("Unknown OIDC provider: {provider}")))
+                }
+                CodeExchangerError::Provider(ProviderError::BadStatus(400, response)) => {
+                    Err(bad_request(format!(
+                        "OIDC provider rejected the authorization code: {response}"
+                    )))
                 }
                 _ => Err(HttpError::InternalServerError(InternalServerError::new(
                     Arc::new(e),
