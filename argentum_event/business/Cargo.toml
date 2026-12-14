@@ -5,7 +5,6 @@ version = "0.4.0-dev"
 authors = ["Vital Leshchyk <VitalLeshchyk@gmail.com>"]
 license = "LGPL-3.0-or-later"
 edition = "2024"
-homepage = "https://gitlab.com/argentum-toolkit/argentum"
 repository = "https://gitlab.com/argentum-toolkit/argentum"
 documentation = "https://gitlab.com/argentum-toolkit/argentum"
 readme = "README.md"
@@ -15,4 +14,6 @@ argentum_standard_business = { path = "../../argentum_standard/business", versio
 
 async-trait = "0.1.*"
 thiserror = "2.*"
-tokio = { version = "1.*" }
+
+[dev-dependencies]
+tokio = { version = "1.*", features = ["macros", "rt"] }
