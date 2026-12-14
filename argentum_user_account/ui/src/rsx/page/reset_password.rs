@@ -10,21 +10,23 @@ use dioxus::prelude::*;
 #[component]
 pub fn ResetPassword(token: String) -> Element {
     let mut success = use_signal(|| false);
-    #[cfg(feature = "web")]
-    let mut auth_token: Signal<Option<String>> = use_signal(|| None);
-
-    #[cfg(not(feature = "web"))]
-    let auth_token: Signal<Option<String>> = use_signal(|| None);
+    let mut mounted = use_signal(|| false);
+    use_effect(move || mounted.set(true));
 
     #[cfg(feature = "web")]
-    {
+    let (auth_token, initialization_error) = {
         use crate::security::ClientSideAuthenticator;
         let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
+        let authenticator = authenticator.read();
 
-        use_effect(move || {
-            auth_token.set(authenticator.read().get_token());
-        });
-    }
+        (
+            authenticator.get_token(),
+            authenticator.initialization_error().map(str::to_string),
+        )
+    };
+
+    #[cfg(not(feature = "web"))]
+    let (auth_token, initialization_error) = (None::<String>, None::<String>);
 
     let on_empty_ok = EventHandler::new(move |_| {
         success.set(true);
@@ -52,8 +54,8 @@ pub fn ResetPassword(token: String) -> Element {
                         div { class: "text-center text-sm mt-5",
                             a { class: "text-primary hover:underline", href: "/user-account/login", "Sign in" }
                         }
-                    } else {
-                        if let Some(auth_token) = auth_token() {
+                    } else if mounted() {
+                        if let Some(auth_token) = auth_token {
                             div { class: "[&_form>div:last-child]:flex [&_form>div:last-child]:justify-center",
                                 GuestWithTokenChangesPasswordForm {
                                     processor,
@@ -61,13 +63,17 @@ pub fn ResetPassword(token: String) -> Element {
                                     change_password_schema: Some(schema),
                                 }
                             }
-                        } else {
-                            p { "Preparing secure password reset..." }
-                        }
 
-                        p { class: "text-xs text-base-content/60 mt-5",
-                            "This reset link is temporary and can only be used once."
+                            p { class: "text-xs text-base-content/60 mt-5",
+                                "This reset link is temporary and can only be used once."
+                            }
+                        } else if let Some(error) = initialization_error {
+                            p { role: "alert", "Can't initialize authentication: {error}" }
+                        } else {
+                            p { role: "status", "Preparing password reset..." }
                         }
+                    } else {
+                        p { role: "status", "Preparing password reset..." }
                     }
                 }
             }
