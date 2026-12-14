@@ -189,7 +189,13 @@ where
     oidc_business_provide::<UniqueId, L>(container);
 
     user_infrastructure_provide::<UniqueId, L>(container, env.ag_user_database_url.clone(), 10)
-        .await?;
+        .await
+        .map_err(|e| {
+            DiError::with_context(
+                "Failed to initialize the user PostgreSQL database (AG_USER_DATABASE_URL)",
+                e,
+            )
+        })?;
 
     contact_us_business_provide::<UniqueId, L>(container);
 
@@ -206,7 +212,13 @@ where
         env.ag_smtp_username.clone(),
         env.ag_smtp_password.clone(),
     )
-    .await?;
+    .await
+    .map_err(|e| {
+        DiError::with_context(
+            "Failed to initialize the contact_us PostgreSQL database (AG_CONTACT_US_DATABASE_URL)",
+            e,
+        )
+    })?;
     user_account_infrastructure_provider::<UniqueId, L>(
         container,
         env.ag_user_account_database_url.clone(),
@@ -214,7 +226,13 @@ where
         &env.ag_user_account_member_jwt_secret,
         10 * 3600,
     )
-    .await?;
+    .await
+    .map_err(|e| {
+        DiError::with_context(
+            "Failed to initialize the user_account PostgreSQL database (AG_USER_ACCOUNT_DATABASE_URL)",
+            e,
+        )
+    })?;
 
     let client = reqwest::Client::builder()
         .user_agent(&env.ag_user_agent)
@@ -234,7 +252,13 @@ where
         env.ag_oidc_redirect_url.clone(),
         client.clone(),
     )
-    .await?;
+    .await
+    .map_err(|e| {
+        DiError::with_context(
+            "Failed to initialize the oidc PostgreSQL database (AG_OIDC_DATABASE_URL)",
+            e,
+        )
+    })?;
 
     if env.ag_captcha_enabled {
         if env.ag_captcha_turnstile_secret_key.is_empty() {

@@ -47,7 +47,7 @@ where
         .await
         .map_err(|e| {
             DiError::with_context(
-                format!("Can't connect to the `contact_us` PostgreSQL database `{connection_url}`"),
+                "Can't connect to the `contact_us` PostgreSQL database; verify its connection URL",
                 e,
             )
         })?;
