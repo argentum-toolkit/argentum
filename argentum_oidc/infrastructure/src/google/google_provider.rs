@@ -79,7 +79,11 @@ where
         "Google"
     }
 
-    async fn exchange_code(&self, code: &str) -> Result<String, ProviderError> {
+    async fn exchange_code(
+        &self,
+        code: &str,
+        code_verifier: &str,
+    ) -> Result<String, ProviderError> {
         let redirect_url = self.redirect_url_resolver.resolve("Google");
 
         let params = [
@@ -88,6 +92,7 @@ where
             ("code", code),
             ("grant_type", "authorization_code"),
             ("redirect_uri", redirect_url.as_str()),
+            ("code_verifier", code_verifier),
         ];
 
         let token_result = self

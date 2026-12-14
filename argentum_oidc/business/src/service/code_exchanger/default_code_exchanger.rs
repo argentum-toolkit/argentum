@@ -77,6 +77,7 @@ where
     async fn exchange_code(
         &self,
         code: &str,
+        code_verifier: &str,
         provider_name: &str,
     ) -> Result<ExchangedTokenData<Self::UserId>, CodeExchangerError> {
         let provider = match self.provider_strategies.get(provider_name) {
@@ -88,7 +89,7 @@ where
             }
         };
 
-        let external_access_token = provider.exchange_code(code).await?;
+        let external_access_token = provider.exchange_code(code, code_verifier).await?;
 
         let oidc_user = provider.get_user_info(&external_access_token).await?;
 

@@ -52,12 +52,21 @@ pub fn AuthCallback(provider: String, code: String, state: String) -> Element {
         use_resource(move || {
             let code = code.clone();
             let provider = provider.clone();
+            let state = state.clone();
             let auth_token = auth_token.clone();
             let home = home.clone();
 
             async move {
+                let code_verifier = match crate::service::pkce::take_code_verifier(&state) {
+                    Ok(code_verifier) => code_verifier,
+                    Err(e) => {
+                        status.set(Status::Failed(e));
+                        return;
+                    }
+                };
+
                 let req = ExchangeCodeRequest::new(
-                    ExchangeCodeSchema::new(code.clone(), provider.clone()),
+                    ExchangeCodeSchema::new(code.clone(), provider.clone(), code_verifier),
                     ExchangeCodeParams::new(
                         ExchangeCodePathParams::new(),
                         EmptyQueryParams {},

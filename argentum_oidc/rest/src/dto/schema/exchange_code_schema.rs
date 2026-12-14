@@ -11,11 +11,17 @@ pub struct ExchangeCodeSchema {
     pub code: String,
     #[serde(rename = "provider")]
     pub provider: String,
+    #[serde(rename = "codeVerifier")]
+    pub code_verifier: String,
 }
 
 impl ExchangeCodeSchema {
-    pub fn new(code: String, provider: String) -> Self {
-        Self { code, provider }
+    pub fn new(code: String, provider: String, code_verifier: String) -> Self {
+        Self {
+            code,
+            provider,
+            code_verifier,
+        }
     }
 }
 
@@ -41,12 +47,20 @@ impl DeserializableSchemaRaw<'_> for ExchangeCodeSchema {
                 Violations::new(vec!["field is required".to_string()], None),
             );
         }
+        let code_verifier = raw.code_verifier;
+        if code_verifier.is_none() {
+            argentum_violations.insert(
+                "code_verifier".into(),
+                Violations::new(vec!["field is required".to_string()], None),
+            );
+        }
 
         if argentum_violations.is_empty()
             && let Some(code) = code
             && let Some(provider) = provider
+            && let Some(code_verifier) = code_verifier
         {
-            Ok(Self::new(code, provider))
+            Ok(Self::new(code, provider, code_verifier))
         } else {
             Err(Violations::new(
                 vec!["wrong data for ExchangeCodeSchema".to_string()],
@@ -62,4 +76,6 @@ pub struct ExchangeCodeSchemaRaw {
     pub code: Option<String>,
     #[serde(rename = "provider")]
     pub provider: Option<String>,
+    #[serde(rename = "codeVerifier")]
+    pub code_verifier: Option<String>,
 }

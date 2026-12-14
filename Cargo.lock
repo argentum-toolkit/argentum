@@ -439,9 +439,11 @@ dependencies = [
  "argentum_rest_infrastructure",
  "argentum_standard_ui",
  "argentum_user_account_ui",
+ "base64 0.22.1",
  "dioxus",
  "dioxus-logger",
  "rand 0.10.5",
+ "sha2 0.10.9",
  "url",
  "web-sys",
 ]

@@ -12,6 +12,7 @@ components:
       required:
         - code
         - provider
+        - codeVerifier
       properties:
         code:
           type: string
@@ -21,6 +22,10 @@ components:
           type: string
           description: Provider name. E.g. Google, GitHub
           example: "Google"
+        codeVerifier:
+          type: string
+          description: PKCE verifier associated with the authorization request
+          example: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
 
     ExchangeCodeResult:
       type: object

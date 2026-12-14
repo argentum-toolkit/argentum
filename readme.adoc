@@ -149,8 +149,6 @@ cargo install dioxus-cli
 === V0.4
 
 * OIDC
-** Correct error responses instead of 500
-** implement code_verifier/challenge
 ** store auth tokens in secure http only cookies
 *** more verbose/obvious names for tokens (x_auth_token )
 *** Add CSRF protection*

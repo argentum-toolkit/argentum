@@ -147,7 +147,11 @@ where
         "GitHub"
     }
 
-    async fn exchange_code(&self, code: &str) -> Result<String, ProviderError> {
+    async fn exchange_code(
+        &self,
+        code: &str,
+        code_verifier: &str,
+    ) -> Result<String, ProviderError> {
         //TODO: check status codes. There should be not 500 for expired GitHubToken
         let redirect_url = self.redirect_url_resolver.resolve("GitHub");
         let params = [
@@ -155,8 +159,7 @@ where
             ("client_secret", self.github_client_secret.as_str()),
             ("code", code),
             ("redirect_uri", redirect_url.as_str()),
-            // ("code_verifier", code_verifier),
-            //TODO: implement code_verifier/challenge
+            ("code_verifier", code_verifier),
         ];
 
         let token_result = self

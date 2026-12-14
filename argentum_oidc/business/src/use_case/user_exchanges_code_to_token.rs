@@ -37,11 +37,12 @@ where
         &self,
         guest: Guest<I>,
         code: &str,
+        code_verifier: &str,
         provider_name: &str,
     ) -> Result<ExchangedTokenData<I>, CodeExchangerError> {
         let data = self
             .auth_code_exchanger
-            .exchange_code(code, provider_name)
+            .exchange_code(code, code_verifier, provider_name)
             .await?;
 
         self.guest_binder

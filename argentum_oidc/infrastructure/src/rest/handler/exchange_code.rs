@@ -67,7 +67,12 @@ where
 
         match self
             .uc
-            .execute(guest, &req.body.code, &req.body.provider)
+            .execute(
+                guest,
+                &req.body.code,
+                &req.body.code_verifier,
+                &req.body.provider,
+            )
             .await
         {
             Ok(data) => Ok(ExchangeCodeOperationResponseEnum::Status201(

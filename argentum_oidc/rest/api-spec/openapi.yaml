@@ -79,6 +79,7 @@ components:
       required:
       - code
       - provider
+      - codeVerifier
       properties:
         code:
           example: abc123def456
@@ -87,6 +88,10 @@ components:
         provider:
           example: Google
           description: Provider name. E.g. Google, GitHub
+          type: string
+        codeVerifier:
+          example: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+          description: PKCE verifier associated with the authorization request
           type: string
       type: object
     ProblemDetail:

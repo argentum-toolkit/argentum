@@ -2,12 +2,12 @@ use argentum_standard_ui::service::external_redirect;
 use dioxus::prelude::*;
 use url::form_urlencoded;
 
-use crate::{GoogleClientId, OidcRedirectUrl, service::state::create_state};
+use crate::{GoogleClientId, OidcRedirectUrl, service::pkce::start_pkce_flow};
 const GOOGLE_SCOPE: &str = "openid email profile";
 
 pub async fn start_google_oauth() -> Result<(), String> {
     // CSRF
-    let state = create_state()?;
+    let (state, code_challenge) = start_pkce_flow()?;
 
     let google_client_id = use_context::<GoogleClientId>().0;
     let redirect_url = use_context::<OidcRedirectUrl>().0 + "?provider=Google";
@@ -17,6 +17,8 @@ pub async fn start_google_oauth() -> Result<(), String> {
         .append_pair("redirect_uri", &redirect_url)
         .append_pair("scope", GOOGLE_SCOPE)
         .append_pair("state", &state)
+        .append_pair("code_challenge", &code_challenge)
+        .append_pair("code_challenge_method", "S256")
         .append_pair("response_type", "code") // Authorization Code Flow
         .finish();
 
