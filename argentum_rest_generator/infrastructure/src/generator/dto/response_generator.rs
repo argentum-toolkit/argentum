@@ -11,6 +11,7 @@ use std::sync::Arc;
 #[serde(rename_all = "camelCase")]
 struct Data {
     content: BTreeMap<String, String>,
+    has_headers: bool,
     is_error: bool,
     response_name: String,
 }
@@ -50,6 +51,7 @@ impl ResponseGenerator {
         let data = Data {
             response_name: escaped_response_name,
             is_error: self.is_status_error(response_name),
+            has_headers: !response.headers.is_empty(),
             content,
         };
 

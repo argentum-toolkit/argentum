@@ -215,7 +215,7 @@ where
     let server_generator = Arc::new(ServerGenerator::new(renderer.clone()));
     let di_generator = Arc::new(DiGenerator::new(
         renderer.clone(),
-        auth_cookie_name_resolver,
+        auth_cookie_name_resolver.clone(),
     ));
     let lib_generator = Arc::new(LibGenerator::new(renderer.clone()));
     let cargo_toml_generator = Arc::new(CargoTomlGenerator::new(renderer.clone()));
@@ -229,7 +229,10 @@ where
     ));
     let loader = Arc::new(OasLoader::new(logger.clone()));
     let combiner = Arc::new(Combiner::new(logger.clone(), loader));
-    let client_generator = Arc::new(ClientGenerator::new(renderer.clone()));
+    let client_generator = Arc::new(ClientGenerator::new(
+        renderer.clone(),
+        auth_cookie_name_resolver.clone(),
+    ));
 
     let request_body_extractor = Arc::new(RequestBodyExtractor::new());
 
@@ -237,6 +240,7 @@ where
         renderer.clone(),
         request_body_extractor.clone(),
         schema_extractor.clone(),
+        auth_cookie_name_resolver.clone(),
     ));
 
     let form_data_generator = Arc::new(CallbacksGenerator::new(renderer.clone()));
@@ -251,6 +255,7 @@ where
         renderer.clone(),
         request_body_extractor,
         schema_extractor,
+        auth_cookie_name_resolver,
     ));
 
     let ui_generator = Arc::new(UiGenerator::new(

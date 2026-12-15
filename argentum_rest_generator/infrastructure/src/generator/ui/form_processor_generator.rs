@@ -1,4 +1,5 @@
 use crate::extractor::{RequestBodyExtractor, SchemaExtractor};
+use crate::generator::AuthCookieNameResolver;
 use crate::template::Renderer;
 use argentum_openapi_infrastructure::data_type::{
     InPlace, Operation, Path, RefOrObject, SpecificationRoot,
@@ -16,6 +17,7 @@ const ITEM_TEMPLATE: &str = "ui/form_processor.item";
 #[serde(rename_all = "camelCase")]
 struct Data<'a> {
     operation: &'a Operation,
+    cookie_auth: bool,
     schema_name: Option<String>,
     need_path_params: bool,
     response_names: BTreeMap<String, String>,
@@ -25,6 +27,7 @@ pub(crate) struct FormProcessorGenerator {
     renderer: Arc<Renderer>,
     request_body_extractor: Arc<RequestBodyExtractor>,
     schema_extractor: Arc<SchemaExtractor>,
+    auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
 }
 
 impl FormProcessorGenerator {
@@ -32,11 +35,13 @@ impl FormProcessorGenerator {
         renderer: Arc<Renderer>,
         request_body_extractor: Arc<RequestBodyExtractor>,
         schema_extractor: Arc<SchemaExtractor>,
+        auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
     ) -> Self {
         Self {
             renderer,
             request_body_extractor,
             schema_extractor,
+            auth_cookie_name_resolver,
         }
     }
 
@@ -101,8 +106,13 @@ impl FormProcessorGenerator {
             }
         };
 
+        let cookie_auth = !self
+            .auth_cookie_name_resolver
+            .resolve(operation, spec)?
+            .is_empty();
         let data = Data {
             operation,
+            cookie_auth,
             schema_name,
             need_path_params,
             response_names,

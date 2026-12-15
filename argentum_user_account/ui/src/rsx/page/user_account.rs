@@ -8,7 +8,7 @@ pub fn UserAccount() -> Element {
     let mut details = {
         use crate::security::ClientSideAuthenticator;
         use argentum_rest_infrastructure::data_type::{
-            AuthHeaderParams, EmptyQueryParams, EmptyRequestBody, HttpParams, HttpRequest,
+            EmptyHeaderParams, EmptyQueryParams, EmptyRequestBody, HttpParams, HttpRequest,
         };
         use argentum_user_rest::client::Client;
         use argentum_user_rest::dto::operation_response_enum::GetUserOperationResponseEnum;
@@ -21,13 +21,13 @@ pub fn UserAccount() -> Element {
         let mut authenticator = use_context::<Signal<ClientSideAuthenticator>>();
         let client = use_context::<Signal<Rc<Client>>>();
         use_resource(move || async move {
-            let (token, id) = authenticator.read().get_user()?;
+            let id = authenticator.read().get_user()?;
             let request = GetUserRequest::new(
                 EmptyRequestBody {},
                 GetUserParams::new(
                     GetUserPathParams::new(id),
                     EmptyQueryParams {},
-                    AuthHeaderParams::new(token),
+                    EmptyHeaderParams {},
                 ),
             );
 
@@ -36,7 +36,7 @@ pub fn UserAccount() -> Element {
                     GetUserOkResponse::ApplicationJson(data),
                 )) if data.0.id == id => Some(data.0),
                 Ok(GetUserOperationResponseEnum::Status401(_)) => {
-                    authenticator.write().logout();
+                    let _ = authenticator.write().logout().await;
                     None
                 }
                 _ => None,

@@ -39,8 +39,10 @@ impl Client {
 
         let client = reqwest::Client::new();
         //TODO: transform GuestSendsMessageRequest into reqwest object
-        let res = client
-            .post(url)
+        let request = client.post(url);
+        #[cfg(target_arch = "wasm32")]
+        let request = request.fetch_credentials_include();
+        let res = request
             .header("Accept", "application/json")
             .body(body)
             .send()
@@ -83,14 +85,11 @@ impl Client {
 
         let client = reqwest::Client::new();
         //TODO: transform MemberSendsMessageRequest into reqwest object
-        let res = client
-            .post(url)
+        let request = client.post(url);
+        #[cfg(target_arch = "wasm32")]
+        let request = request.fetch_credentials_include();
+        let res = request
             .header("Accept", "application/json")
-            //TODO: add support of another authorization schemas
-            .header(
-                "authorization",
-                format!("Bearer {}", req.params.headers.authorization),
-            )
             .body(body)
             .send()
             .await;

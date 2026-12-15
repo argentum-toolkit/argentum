@@ -1,10 +1,8 @@
 use std::rc::Rc;
 
-use super::AuthHash;
 use super::Security;
 use super::SecurityRepository;
 use super::UserId;
-
 use argentum_user_account_rest::client::Client;
 
 #[derive(Clone)]
@@ -25,8 +23,8 @@ impl ClientSideAuthenticator {
 
     pub async fn init(&self) -> Result<(), String> {
         if self.security_repository.read().is_none() {
-            let token = self.fetch_new_guest_token().await?;
-            self.security_repository.save(Security::Guest(token));
+            self.create_guest_session().await?;
+            self.security_repository.save(Security::Guest);
         }
 
         Ok(())
@@ -40,18 +38,15 @@ impl ClientSideAuthenticator {
         self.initialization_error.as_deref()
     }
 
-    pub async fn fetch_new_guest_token(&self) -> Result<std::string::String, std::string::String> {
-        use argentum_rest_infrastructure::data_type::HttpParams;
-        use argentum_rest_infrastructure::data_type::HttpRequest;
+    async fn create_guest_session(&self) -> Result<(), String> {
         use argentum_rest_infrastructure::data_type::{
-            EmptyHeaderParams, EmptyQueryParams, EmptyRequestBody,
+            EmptyHeaderParams, EmptyQueryParams, EmptyRequestBody, HttpParams, HttpRequest,
         };
-
-        use argentum_user_account_rest::dto::operation_response_enum::GuestRegistersOperationResponseEnum;
-        use argentum_user_account_rest::dto::params::GuestRegistersParams;
-        use argentum_user_account_rest::dto::path_params::GuestRegistersPathParams;
-        use argentum_user_account_rest::dto::request::GuestRegistersRequest;
-        use argentum_user_account_rest::dto::response::GuestRegisteredSuccessfullyResponse::ApplicationJson;
+        use argentum_user_account_rest::dto::{
+            operation_response_enum::GuestRegistersOperationResponseEnum,
+            params::GuestRegistersParams, path_params::GuestRegistersPathParams,
+            request::GuestRegistersRequest,
+        };
 
         let req = GuestRegistersRequest::new(
             EmptyRequestBody {},
@@ -62,39 +57,45 @@ impl ClientSideAuthenticator {
             ),
         );
 
-        let res: Result<GuestRegistersOperationResponseEnum, String> =
-            self.client.guest_registers(req).await;
-
-        match res {
-            Ok(data) => match data {
-                GuestRegistersOperationResponseEnum::Status201(r) => match r {
-                    ApplicationJson(j) => Ok(j.0.token.clone()),
-                },
-            },
-            Err(e) => Err(format!("Cant get token from server. Error: `{:?}`", e)),
+        match self.client.guest_registers(req).await? {
+            GuestRegistersOperationResponseEnum::Status201(_) => Ok(()),
         }
     }
 
-    pub fn auth_user(&mut self, token: AuthHash, user_id: UserId) {
-        self.security_repository
-            .save(Security::Member(token, user_id));
+    pub fn auth_user(&mut self, user_id: UserId) {
+        self.security_repository.save(Security::Member(user_id));
     }
 
-    pub fn logout(&mut self) {
+    pub async fn logout(&mut self) -> Result<(), String> {
+        use argentum_rest_infrastructure::data_type::{
+            EmptyHeaderParams, EmptyQueryParams, EmptyRequestBody, HttpParams, HttpRequest,
+        };
+        use argentum_user_account_rest::dto::{
+            operation_response_enum::LogoutOperationResponseEnum, params::LogoutParams,
+            path_params::LogoutPathParams, request::LogoutRequest,
+        };
+
+        let req = LogoutRequest::new(
+            EmptyRequestBody {},
+            LogoutParams::new(
+                LogoutPathParams::new(),
+                EmptyQueryParams {},
+                EmptyHeaderParams {},
+            ),
+        );
+        match self.client.logout(req).await? {
+            LogoutOperationResponseEnum::Status204(_) => {}
+        }
+
         self.security_repository.clear();
+        self.create_guest_session().await?;
+        self.security_repository.save(Security::Guest);
+        Ok(())
     }
 
-    pub fn get_token(&self) -> Option<AuthHash> {
+    pub fn get_user(&self) -> Option<UserId> {
         match self.security_repository.read() {
-            Some(Security::Member(token, _)) => Some(token),
-            Some(Security::Guest(token)) => Some(token),
-            _ => None,
-        }
-    }
-
-    pub fn get_user(&self) -> Option<(AuthHash, UserId)> {
-        match self.security_repository.read() {
-            Some(Security::Member(token, id)) => Some((token, id)),
+            Some(Security::Member(id)) => Some(id),
             _ => None,
         }
     }

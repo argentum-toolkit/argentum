@@ -50,7 +50,7 @@ impl ParamsGenerator {
                 && self
                     .auth_cookie_name_resolver
                     .resolve(operation, spec)?
-                    .is_none(),
+                    .is_empty(),
         };
 
         self.renderer

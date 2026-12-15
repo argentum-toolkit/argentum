@@ -65,7 +65,7 @@ paths:
         - user
       operationId: GetUser
       security:
-        - bearerAuth: []
+        - memberSessionCookie: []
       responses:
         "200":
           $ref: "./response.oas.yaml#/components/responses/GetUserOk"
@@ -78,7 +78,7 @@ paths:
 
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      in: header
+    memberSessionCookie:
+      type: apiKey
+      in: cookie
+      name: ag_member_session_token

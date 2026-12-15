@@ -49,7 +49,7 @@ paths:
       tags:
       - user
       security:
-      - bearerAuth: []
+      - memberSessionCookie: []
       summary: Get user info
       parameters:
       - name: userId
@@ -198,9 +198,7 @@ components:
             $ref: '#/components/schemas/User'
       description: Created
   securitySchemes:
-    bearerAuth:
-      scheme: bearer
-      type: http
-      name: ''
-      in: header
-      open_id_connect_url: ''
+    memberSessionCookie:
+      type: apiKey
+      name: ag_member_session_token
+      in: cookie

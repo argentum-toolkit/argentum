@@ -11,7 +11,7 @@ use dioxus::prelude::*;
 #[component]
 pub fn MemberLoginsWithPasswordForm(
     processor: MemberLoginsWithPasswordFormProcessor,
-    auth_token: String,
+
     login_with_password_schema: Option<LoginWithPasswordSchema>,
 ) -> Element {
     let mut values: Signal<LoginWithPasswordSchema> = match login_with_password_schema {
@@ -31,11 +31,11 @@ pub fn MemberLoginsWithPasswordForm(
                 e.prevent_default();
 
                 let processor = processor.clone();
-                let auth_token = auth_token.clone();
+
 
                 spawn(async move {
                     processor.submit(
-                        auth_token,
+
 
                         values,
                         violations,

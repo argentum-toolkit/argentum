@@ -12,21 +12,15 @@ pub fn DeleteAccount() -> Element {
     let login_url = use_context::<LoginUrl>().0;
 
     #[cfg(feature = "web")]
-    let (member_token, member_id) = {
+    let member_id = {
         use crate::security::ClientSideAuthenticator;
         let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
 
-        match authenticator.read().get_user() {
-            Some((token, id)) => (Some(token), Some(id)),
-            None => (None, None),
-        }
+        authenticator.read().get_user()
     };
 
     #[cfg(not(feature = "web"))]
-    let (member_token, member_id) = (
-        Some("Server side rendering can't submit forms".to_string()),
-        None,
-    );
+    let member_id = None;
 
     #[cfg(feature = "web")]
     let callbacks = {
@@ -38,9 +32,11 @@ pub fn DeleteAccount() -> Element {
         let redirect_url = login_url.clone();
 
         let on_status_204 = EventHandler::new(move |_response: Status204Response| {
-            authenticator.write().logout();
-
-            let _ = external_redirect(&redirect_url);
+            let redirect_url = redirect_url.clone();
+            spawn(async move {
+                let _ = authenticator.write().logout().await;
+                let _ = external_redirect(&redirect_url);
+            });
         });
 
         MemberDeletesAccountCallbacks {
@@ -69,12 +65,12 @@ pub fn DeleteAccount() -> Element {
                     }
 
                     div { class: "card rounded-sm border border-error/30 bg-base-100 p-6 shadow-sm sm:p-8",
-                match member_token {
+                match member_id {
                     None => rsx! {
                         p { class: "mb-5 text-base-content/70", "Sign in before you can delete your account." }
                         Link { class: "btn btn-primary", to: login_url, "Sign in" }
                     },
-                    Some(auth_token) => rsx! {
+                    Some(user_id) => rsx! {
                         div { role: "alert", class: "mb-6 rounded-sm border border-error/30 bg-error/5 p-4",
                             p { class: "m-0 font-semibold text-error", "This action is permanent" }
                             p { class: "mb-0 mt-2 text-sm text-base-content/80",
@@ -87,8 +83,7 @@ pub fn DeleteAccount() -> Element {
                             div { class: "flex flex-wrap items-end gap-3 [&_form]:min-w-0 [&_form]:flex-1 [&_form>div:last-child]:flex [&_form>div:last-child]:justify-start",
                                 MemberDeletesAccountForm {
                                     processor,
-                                    auth_token,
-                                    path_params: member_id.map(|user_id| MemberDeletesAccountPathParams::new(user_id)).unwrap_or_default(),
+                                    path_params: MemberDeletesAccountPathParams::new(user_id),
                                     delete_account_schema: None,
                                 }
                                 a { href: "/user-account", class: "btn btn-outline rounded-sm no-underline", "Cancel" }

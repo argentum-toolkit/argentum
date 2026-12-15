@@ -42,8 +42,8 @@ impl DiGenerator {
         let mut bearer_auth_enabled = false;
 
         for operation in &operations {
-            let cookie_auth_name = self.auth_cookie_name_resolver.resolve(operation, spec)?;
-            bearer_auth_enabled |= operation.security.is_some() && cookie_auth_name.is_none();
+            self.auth_cookie_name_resolver.resolve(operation, spec)?;
+            bearer_auth_enabled |= operation.security.is_some();
         }
 
         let data = Data {

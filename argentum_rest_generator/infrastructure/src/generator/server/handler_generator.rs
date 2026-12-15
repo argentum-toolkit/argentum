@@ -19,7 +19,7 @@ const ITEM_TEMPLATE: &str = "server/handler.item";
 #[serde(rename_all = "camelCase")]
 struct ItemData {
     operation: Operation,
-    cookie_auth_name: Option<String>,
+    cookie_auth_names: Vec<String>,
 }
 
 impl HandlerGenerator {
@@ -46,7 +46,7 @@ impl HandlerGenerator {
 
         let data = ItemData {
             operation: operation.clone(),
-            cookie_auth_name: self.auth_cookie_name_resolver.resolve(operation, spec)?,
+            cookie_auth_names: self.auth_cookie_name_resolver.resolve(operation, spec)?,
         };
 
         self.renderer

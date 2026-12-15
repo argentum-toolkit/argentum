@@ -32,7 +32,7 @@ paths:
         - contact-us
       operationId: MemberSendsMessage
       security:
-        - bearerAuth: []
+        - memberSessionCookie: []
       requestBody:
         $ref: "./request.oas.yaml#/components/requestBodies/MemberSendsMessageRequestBody"
       responses:

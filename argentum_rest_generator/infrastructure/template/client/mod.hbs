@@ -54,15 +54,18 @@ impl Client {
 
             let client = reqwest::Client::new();
             //TODO: transform {{ upper_camel operation.operationId }}Request into reqwest object
-            let res = client
-                .{{lower operation.method}}(url)
+            let request = client.{{lower operation.method}}(url);
+            #[cfg(target_arch = "wasm32")]
+            let request = request.fetch_credentials_include();
+            let res = request
                 .header("Accept", "application/json")
                 {{#if operation.security}}
-                //TODO: add support of another authorization schemas
+                    {{#unless operation.cookieAuth}}
                 .header(
                     "authorization",
                     format!("Bearer {}", req.params.headers.authorization),
                 )
+                    {{/unless}}
                 {{/if}}
                 {{#if operation.needBody}}
                 .body(body)

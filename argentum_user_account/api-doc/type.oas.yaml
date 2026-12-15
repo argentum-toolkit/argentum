@@ -61,12 +61,8 @@ components:
           type: string
           format: uuid
           example: c8cabaac-8359-463a-9cce-954eff31e063
-        token:
-          type: string
-          example: token-example
       required:
         - guest_id
-        - token
 
     RegistrationWithPasswordResult:
       type: object
@@ -85,12 +81,8 @@ components:
           type: string
           format: uuid
           example: dd7ea831-ad64-429f-9839-a44c84c74550
-        token:
-          type: string
-          example: token-example
       required:
         - user_id
-        - token
 
     LoginWithPasswordSchema:
       type: object

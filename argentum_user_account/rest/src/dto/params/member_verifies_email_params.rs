@@ -1,16 +1,16 @@
 use crate::dto::path_params::MemberVerifiesEmailPathParams;
-use argentum_rest_infrastructure::data_type::AuthHeaderParams;
+use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
 use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
 
 //TODO: query params generator
 pub struct MemberVerifiesEmailParams {
-    pub headers: AuthHeaderParams,
+    pub headers: EmptyHeaderParams,
     pub path: MemberVerifiesEmailPathParams,
     pub query: EmptyQueryParams,
 }
 
 impl HttpParams for MemberVerifiesEmailParams {
-    type Headers = AuthHeaderParams;
+    type Headers = EmptyHeaderParams;
     type Path = MemberVerifiesEmailPathParams;
     type Query = EmptyQueryParams;
 

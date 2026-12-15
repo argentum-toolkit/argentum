@@ -6,6 +6,6 @@ mod security;
 
 pub use client_side_authenticator::ClientSideAuthenticator;
 pub(crate) use repository::SecurityRepository;
-pub(crate) use security::AuthHash;
+
 pub use security::Security;
 pub(crate) use security::UserId;

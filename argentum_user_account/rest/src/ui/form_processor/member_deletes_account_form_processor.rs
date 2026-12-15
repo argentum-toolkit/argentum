@@ -70,7 +70,7 @@ impl MemberDeletesAccountFormProcessor {
     #[cfg(not(feature = "web"))]
     pub async fn submit(
         &self,
-        _auth_token: String,
+
         _path_params: MemberDeletesAccountPathParams,
         _values: Signal<DeleteAccountSchema>,
         mut _violations: Signal<ViolationsDto>,
@@ -82,7 +82,7 @@ impl MemberDeletesAccountFormProcessor {
     #[cfg(feature = "web")]
     pub async fn submit(
         &self,
-        auth_token: String,
+
         path_params: MemberDeletesAccountPathParams,
         values: Signal<DeleteAccountSchema>,
         mut violations: Signal<ViolationsDto>,
@@ -90,7 +90,7 @@ impl MemberDeletesAccountFormProcessor {
         mut disabled: Signal<bool>,
     ) {
         use crate::client::Client;
-        use argentum_rest_infrastructure::data_type::AuthHeaderParams;
+        use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
         use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams, HttpRequest};
 
         use crate::dto::operation_response_enum::MemberDeletesAccountOperationResponseEnum;
@@ -108,11 +108,7 @@ impl MemberDeletesAccountFormProcessor {
 
         let req = MemberDeletesAccountRequest::new(
             values().into(),
-            MemberDeletesAccountParams::new(
-                path_params,
-                EmptyQueryParams {},
-                AuthHeaderParams::new(auth_token),
-            ),
+            MemberDeletesAccountParams::new(path_params, EmptyQueryParams {}, EmptyHeaderParams {}),
         );
 
         let res = client.read().member_deletes_account(req).await;

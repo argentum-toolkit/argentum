@@ -11,7 +11,10 @@ use {{schemaName}};
 
 {{#each content as |schemaName|}}
 #[derive(Clone)]
-pub struct {{content_type_to_type @key}}(pub {{trim_mod schemaName}}, pub http::HeaderMap);
+pub struct {{content_type_to_type @key}}(
+    pub {{trim_mod schemaName}}{{#if ../hasHeaders}},
+    pub http::HeaderMap{{/if}}
+);
 {{/each}}
 
 {{#each content as |schemaName|}}
@@ -24,9 +27,11 @@ impl ContentTypeResponseTrait for {{content_type_to_type @key}} {
         Box::new(self.0.clone())
     }
 
+{{#if ../hasHeaders}}
     fn headers(&self) -> http::HeaderMap {
         self.1.clone()
     }
+{{/if}}
 }
 {{/each}}
 
@@ -46,7 +51,7 @@ impl {{ upper_camel responseName }}Response {
 {{#if content}}
     {{#each content as |schemaName|}}
     pub fn new_{{snake (content_type_to_type @key)}}(r: {{trim_mod schemaName}}) -> Self{
-        Self::{{content_type_to_type @key}}({{content_type_to_type @key}}(r, http::HeaderMap::new()))
+        Self::{{content_type_to_type @key}}({{content_type_to_type @key}}(r{{#if ../hasHeaders}}, http::HeaderMap::new(){{/if}}))
     }
     {{/each}}
 {{else}}
@@ -55,6 +60,7 @@ impl {{ upper_camel responseName }}Response {
     }
 {{/if}}
 
+{{#if hasHeaders}}
     pub fn headers_mut(&mut self) -> &mut http::HeaderMap {
         match self {
         {{#each content as |schemaName|}}
@@ -65,6 +71,7 @@ impl {{ upper_camel responseName }}Response {
         {{/unless}}
         }
     }
+{{/if}}
 
     pub fn to_content_type_response_trait(&self) -> Box<dyn ContentTypeResponseTrait> {
     {{#if content}}

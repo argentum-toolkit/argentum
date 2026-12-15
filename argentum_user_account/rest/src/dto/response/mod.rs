@@ -1,5 +1,6 @@
 mod empty_ok_response;
 mod guest_registered_successfully_response;
+mod logged_out_response;
 mod member_logged_in_successfully_response;
 mod member_registered_successfully_response;
 mod status_204_response;
@@ -10,6 +11,7 @@ mod status_422_response;
 
 pub use empty_ok_response::EmptyOkResponse;
 pub use guest_registered_successfully_response::GuestRegisteredSuccessfullyResponse;
+pub use logged_out_response::LoggedOutResponse;
 pub use member_logged_in_successfully_response::MemberLoggedInSuccessfullyResponse;
 pub use member_registered_successfully_response::MemberRegisteredSuccessfullyResponse;
 pub use status_204_response::Status204Response;

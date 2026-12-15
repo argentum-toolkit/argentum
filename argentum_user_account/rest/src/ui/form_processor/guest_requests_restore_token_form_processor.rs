@@ -68,7 +68,7 @@ impl GuestRequestsRestoreTokenFormProcessor {
     #[cfg(not(feature = "web"))]
     pub async fn submit(
         &self,
-        _auth_token: String,
+
         _values: Signal<RequestRestoreTokenSchema>,
         mut _violations: Signal<ViolationsDto>,
         mut _errors: Signal<Vec<String>>,
@@ -79,14 +79,14 @@ impl GuestRequestsRestoreTokenFormProcessor {
     #[cfg(feature = "web")]
     pub async fn submit(
         &self,
-        auth_token: String,
+
         values: Signal<RequestRestoreTokenSchema>,
         mut violations: Signal<ViolationsDto>,
         mut errors: Signal<Vec<String>>,
         mut disabled: Signal<bool>,
     ) {
         use crate::client::Client;
-        use argentum_rest_infrastructure::data_type::AuthHeaderParams;
+        use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
         use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams, HttpRequest};
 
         use crate::dto::operation_response_enum::GuestRequestsRestoreTokenOperationResponseEnum;
@@ -108,7 +108,7 @@ impl GuestRequestsRestoreTokenFormProcessor {
             GuestRequestsRestoreTokenParams::new(
                 GuestRequestsRestoreTokenPathParams::new(),
                 EmptyQueryParams {},
-                AuthHeaderParams::new(auth_token),
+                EmptyHeaderParams {},
             ),
         );
 

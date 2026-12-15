@@ -9,13 +9,11 @@ use std::collections::BTreeMap;
 pub struct GuestRegistrationResult {
     #[serde(rename = "guest_id")]
     pub guest_id: uuid::Uuid,
-    #[serde(rename = "token")]
-    pub token: String,
 }
 
 impl GuestRegistrationResult {
-    pub fn new(guest_id: uuid::Uuid, token: String) -> Self {
-        Self { guest_id, token }
+    pub fn new(guest_id: uuid::Uuid) -> Self {
+        Self { guest_id }
     }
 }
 
@@ -34,19 +32,11 @@ impl DeserializableSchemaRaw<'_> for GuestRegistrationResult {
                 Violations::new(vec!["field is required".to_string()], None),
             );
         }
-        let token = raw.token;
-        if token.is_none() {
-            argentum_violations.insert(
-                "token".into(),
-                Violations::new(vec!["field is required".to_string()], None),
-            );
-        }
 
         if argentum_violations.is_empty()
             && let Some(guest_id) = guest_id
-            && let Some(token) = token
         {
-            Ok(Self::new(guest_id, token))
+            Ok(Self::new(guest_id))
         } else {
             Err(Violations::new(
                 vec!["wrong data for GuestRegistrationResult".to_string()],
@@ -60,6 +50,4 @@ impl DeserializableSchemaRaw<'_> for GuestRegistrationResult {
 pub struct GuestRegistrationResultRaw {
     #[serde(rename = "guest_id")]
     pub guest_id: Option<uuid::Uuid>,
-    #[serde(rename = "token")]
-    pub token: Option<String>,
 }

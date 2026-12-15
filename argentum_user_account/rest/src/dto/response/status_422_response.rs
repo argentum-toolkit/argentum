@@ -4,7 +4,7 @@ use argentum_rest_infrastructure::data_type::http_response::ContentTypeResponseT
 use crate::dto::schema::ProblemDetail;
 
 #[derive(Clone)]
-pub struct ApplicationProblemJson(pub ProblemDetail, pub http::HeaderMap);
+pub struct ApplicationProblemJson(pub ProblemDetail);
 
 impl ContentTypeResponseTrait for ApplicationProblemJson {
     fn content_type(&self) -> Option<String> {
@@ -13,10 +13,6 @@ impl ContentTypeResponseTrait for ApplicationProblemJson {
 
     fn body(&self) -> Box<dyn SerializableBody> {
         Box::new(self.0.clone())
-    }
-
-    fn headers(&self) -> http::HeaderMap {
-        self.1.clone()
     }
 }
 
@@ -27,13 +23,7 @@ pub enum Status422Response {
 
 impl Status422Response {
     pub fn new_application_problem_json(r: ProblemDetail) -> Self {
-        Self::ApplicationProblemJson(ApplicationProblemJson(r, http::HeaderMap::new()))
-    }
-
-    pub fn headers_mut(&mut self) -> &mut http::HeaderMap {
-        match self {
-            Self::ApplicationProblemJson(r) => &mut r.1,
-        }
+        Self::ApplicationProblemJson(ApplicationProblemJson(r))
     }
 
     pub fn to_content_type_response_trait(&self) -> Box<dyn ContentTypeResponseTrait> {

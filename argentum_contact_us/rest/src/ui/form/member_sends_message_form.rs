@@ -11,7 +11,7 @@ use dioxus::prelude::*;
 #[component]
 pub fn MemberSendsMessageForm(
     processor: MemberSendsMessageFormProcessor,
-    auth_token: String,
+
     member_sends_message_schema: Option<MemberSendsMessageSchema>,
 ) -> Element {
     let mut values: Signal<MemberSendsMessageSchema> = match member_sends_message_schema {
@@ -31,11 +31,11 @@ pub fn MemberSendsMessageForm(
                 e.prevent_default();
 
                 let processor = processor.clone();
-                let auth_token = auth_token.clone();
+
 
                 spawn(async move {
                     processor.submit(
-                        auth_token,
+
 
                         values,
                         violations,

@@ -10,34 +10,25 @@ pub fn ContactUs() -> Element {
     let mut success = use_signal(|| false);
 
     #[cfg(feature = "web")]
-    let (is_member, auth_token) = {
+    let is_member = {
         use argentum_user_account_ui::security::ClientSideAuthenticator;
         let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
 
-        let mut auth_state = use_signal(|| None::<(bool, String)>);
+        let mut auth_state = use_signal(|| None::<bool>);
 
         use_effect(move || {
             let auth = authenticator.read();
 
-            let state = match auth.get_user() {
-                Some((token, _)) => Some((true, token)),
-                None => auth.get_token().map(|token| (false, token)),
-            };
+            let state = Some(auth.get_user().is_some());
 
             auth_state.set(state);
         });
 
-        match auth_state() {
-            Some((is_member, token)) => (is_member, token),
-            None => (false, String::new()),
-        }
+        auth_state().unwrap_or(false)
     };
 
     #[cfg(not(feature = "web"))]
     let is_member = false;
-
-    #[cfg(not(feature = "web"))]
-    let auth_token = "Server side rendering can't submit forms".to_string();
 
     let on_message_created_successfully = EventHandler::new(move |_| {
         success.set(true);
@@ -76,7 +67,6 @@ pub fn ContactUs() -> Element {
                     } else if is_member {
                         MemberSendsMessageForm {
                             processor: member_processor,
-                            auth_token,
                             member_sends_message_schema: None,
                         }
                     } else {

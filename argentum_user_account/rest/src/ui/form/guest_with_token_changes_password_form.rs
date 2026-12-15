@@ -11,7 +11,7 @@ use dioxus::prelude::*;
 #[component]
 pub fn GuestWithTokenChangesPasswordForm(
     processor: GuestWithTokenChangesPasswordFormProcessor,
-    auth_token: String,
+
     change_password_schema: Option<ChangePasswordSchema>,
 ) -> Element {
     let mut values: Signal<ChangePasswordSchema> = match change_password_schema {
@@ -31,11 +31,11 @@ pub fn GuestWithTokenChangesPasswordForm(
                 e.prevent_default();
 
                 let processor = processor.clone();
-                let auth_token = auth_token.clone();
+
 
                 spawn(async move {
                     processor.submit(
-                        auth_token,
+
 
                         values,
                         violations,

@@ -54,7 +54,7 @@ paths:
       tags:
       - user-account
       security:
-      - bearerAuth: []
+      - guestSessionCookie: []
       requestBody:
         $ref: '#/components/requestBodies/EmailVerificationRequestBody'
       summary: New member verifies email address
@@ -75,6 +75,16 @@ paths:
       responses:
         '201':
           $ref: '#/components/responses/GuestRegisteredSuccessfully'
+  /user-account/logout:
+    post:
+      description: Clears the guest and member session cookies in this browser.
+      operationId: Logout
+      tags:
+      - user-account
+      summary: Log out from this browser
+      responses:
+        '204':
+          $ref: '#/components/responses/LoggedOut'
   /user-account/member/{userId}:
     delete:
       description: Permanently deletes the logged-in member's account. Requires the current password to confirm.
@@ -82,7 +92,7 @@ paths:
       tags:
       - user-account
       security:
-      - bearerAuth: []
+      - memberSessionCookie: []
       requestBody:
         $ref: '#/components/requestBodies/DeleteAccountRequestBody'
       summary: Member deletes own account
@@ -112,7 +122,7 @@ paths:
       tags:
       - user-account
       security:
-      - bearerAuth: []
+      - guestSessionCookie: []
       requestBody:
         $ref: '#/components/requestBodies/LoginWithPasswordRequestBody'
       summary: Login as an member
@@ -132,7 +142,7 @@ paths:
       tags:
       - user-account
       security:
-      - bearerAuth: []
+      - guestSessionCookie: []
       requestBody:
         $ref: '#/components/requestBodies/RegistrationWithPasswordRequestBody'
       summary: Member registers with password
@@ -152,7 +162,7 @@ paths:
       tags:
       - user-account
       security:
-      - bearerAuth: []
+      - guestSessionCookie: []
       requestBody:
         $ref: '#/components/requestBodies/ChangePasswordRequestBody'
       summary: Member with token changes his password
@@ -174,7 +184,7 @@ paths:
       tags:
       - user-account
       security:
-      - bearerAuth: []
+      - guestSessionCookie: []
       requestBody:
         $ref: '#/components/requestBodies/RequestRestoreTokenRequestBody'
       summary: Guest requests restore password token
@@ -280,28 +290,20 @@ components:
     GuestRegistrationResult:
       required:
       - guest_id
-      - token
       properties:
         guest_id:
           example: c8cabaac-8359-463a-9cce-954eff31e063
           type: string
           format: uuid
-        token:
-          example: token-example
-          type: string
       type: object
     LoginResult:
       required:
       - user_id
-      - token
       properties:
         user_id:
           example: dd7ea831-ad64-429f-9839-a44c84c74550
           type: string
           format: uuid
-        token:
-          example: token-example
-          type: string
       type: object
     LoginWithPasswordSchema:
       required:
@@ -511,12 +513,36 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/GuestRegistrationResult'
+      headers:
+        Set-Cookie:
+          description: HttpOnly guest session cookie
+          required: false
+          deprecated: false
+          schema:
+            type: string
       description: Created
+    LoggedOut:
+      content: {}
+      headers:
+        Set-Cookie:
+          description: Clears the guest and member session cookies
+          required: false
+          deprecated: false
+          schema:
+            type: string
+      description: No content
     MemberLoggedInSuccessfully:
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/LoginResult'
+      headers:
+        Set-Cookie:
+          description: HttpOnly member session cookie
+          required: false
+          deprecated: false
+          schema:
+            type: string
       description: OK
     MemberRegisteredSuccessfully:
       content:
@@ -525,9 +551,11 @@ components:
             $ref: '#/components/schemas/RegistrationWithPasswordResult'
       description: Created
   securitySchemes:
-    bearerAuth:
-      scheme: bearer
-      type: http
-      name: ''
-      in: header
-      open_id_connect_url: ''
+    guestSessionCookie:
+      type: apiKey
+      name: ag_guest_session_token
+      in: cookie
+    memberSessionCookie:
+      type: apiKey
+      name: ag_member_session_token
+      in: cookie

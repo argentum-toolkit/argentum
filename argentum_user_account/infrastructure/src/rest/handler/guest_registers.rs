@@ -1,4 +1,7 @@
-use argentum_rest_infrastructure::data_type::error::{HttpError, InternalServerError};
+use argentum_rest_infrastructure::{
+    data_type::error::{HttpError, InternalServerError},
+    service::CookieService,
+};
 use argentum_standard_infrastructure::data_type::unique_id::UniqueId;
 use argentum_user_account_business::use_case::guest_registers::GuestRegistersUc;
 use argentum_user_account_rest::dto::operation_response_enum::GuestRegistersOperationResponseEnum;
@@ -12,11 +15,12 @@ use async_trait::async_trait;
 
 pub struct GuestRegistersHandler {
     uc: Arc<GuestRegistersUc<UniqueId>>,
+    cookie_service: Arc<CookieService>,
 }
 
 impl GuestRegistersHandler {
-    pub fn new(uc: Arc<GuestRegistersUc<UniqueId>>) -> Self {
-        GuestRegistersHandler { uc }
+    pub fn new(uc: Arc<GuestRegistersUc<UniqueId>>, cookie_service: Arc<CookieService>) -> Self {
+        Self { uc, cookie_service }
     }
 }
 
@@ -34,11 +38,21 @@ impl GuestRegistersTrait for GuestRegistersHandler {
 
         match result {
             Ok((guest, session)) => {
-                let schema = GuestRegistrationResult::new(guest.id.into(), session.token.clone());
+                let schema = GuestRegistrationResult::new(guest.id.into());
+                let mut response =
+                    GuestRegisteredSuccessfullyResponse::new_application_json(schema);
+                self.cookie_service
+                    .set_auth_cookie(
+                        response.headers_mut(),
+                        "ag_guest_session_token",
+                        &session.token,
+                        30 * 24 * 60 * 60,
+                    )
+                    .map_err(|e| {
+                        HttpError::InternalServerError(InternalServerError::new(Arc::new(e)))
+                    })?;
 
-                Ok(GuestRegistersOperationResponseEnum::Status201(
-                    GuestRegisteredSuccessfullyResponse::new_application_json(schema.clone()),
-                ))
+                Ok(GuestRegistersOperationResponseEnum::Status201(response))
             }
 
             Err(e) => Err(HttpError::InternalServerError(InternalServerError::new(

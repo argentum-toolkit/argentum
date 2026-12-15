@@ -17,7 +17,7 @@ pub fn EmailConfirmation(token: String) -> Element {
     #[cfg(feature = "web")]
     {
         use argentum_rest_infrastructure::data_type::{
-            AuthHeaderParams, EmptyQueryParams, HttpParams,
+            EmptyHeaderParams, EmptyQueryParams, HttpParams,
         };
         use argentum_standard_ui::{HomePageUrl, LoginUrl, rsx::component::ErrorBlock};
         use argentum_user_account_rest::{
@@ -37,8 +37,6 @@ pub fn EmailConfirmation(token: String) -> Element {
         let home_url = use_context::<HomePageUrl>().0;
         let login_url = use_context::<LoginUrl>().0;
 
-        let authenticator = use_context::<Signal<crate::security::ClientSideAuthenticator>>();
-
         let mut status = use_signal(|| Status::NotMounted);
         use_effect(move || {
             status.set(Status::New);
@@ -50,11 +48,6 @@ pub fn EmailConfirmation(token: String) -> Element {
             if !matches!(*status.read(), Status::New) {
                 return;
             }
-
-            let Some(auth_token) = authenticator.read().get_token() else {
-                status.set(Status::Failed("Not authenticated".to_string()));
-                return;
-            };
 
             status.set(Status::Confirming);
 
@@ -68,7 +61,7 @@ pub fn EmailConfirmation(token: String) -> Element {
                     MemberVerifiesEmailParams::new(
                         MemberVerifiesEmailPathParams::new(),
                         EmptyQueryParams {},
-                        AuthHeaderParams::new(auth_token),
+                        EmptyHeaderParams {},
                     ),
                 );
 

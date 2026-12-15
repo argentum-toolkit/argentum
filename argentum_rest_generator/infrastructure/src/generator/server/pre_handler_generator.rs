@@ -11,7 +11,7 @@ const TEMPLATE: &str = "server/pre_handler";
 struct OperationData {
     #[serde(flatten)]
     operation: Operation,
-    cookie_auth_name: Option<String>,
+    cookie_auth_names: Vec<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -45,12 +45,12 @@ impl PreHandlerGenerator {
         let operations = operations
             .into_iter()
             .map(|operation| {
-                let cookie_auth_name = self.auth_cookie_name_resolver.resolve(&operation, spec)?;
-                bearer_auth_enabled |= operation.security.is_some() && cookie_auth_name.is_none();
-                cookie_auth_enabled |= cookie_auth_name.is_some();
+                let cookie_auth_names = self.auth_cookie_name_resolver.resolve(&operation, spec)?;
+                bearer_auth_enabled |= operation.security.is_some();
+                cookie_auth_enabled |= !cookie_auth_names.is_empty();
                 Ok(OperationData {
                     operation,
-                    cookie_auth_name,
+                    cookie_auth_names,
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;

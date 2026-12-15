@@ -219,12 +219,13 @@ where
             e,
         )
     })?;
+    let member_session_ttl_seconds = 10 * 3600;
     user_account_infrastructure_provider::<UniqueId, L>(
         container,
         env.ag_user_account_database_url.clone(),
         10,
         &env.ag_user_account_member_jwt_secret,
-        10 * 3600,
+        member_session_ttl_seconds,
     )
     .await
     .map_err(|e| {
@@ -250,6 +251,7 @@ where
         env.ag_google_client_id.clone(),
         env.ag_google_client_secret.clone(),
         env.ag_oidc_redirect_url.clone(),
+        member_session_ttl_seconds,
         client.clone(),
     )
     .await

@@ -7,7 +7,7 @@ use crate::db::{
 };
 use crate::rest::handler::{
     GuestRegistersHandler, GuestRequestsRestoreTokenHandler, GuestWithTokenChangesPasswordHandler,
-    MemberDeletesAccountHandler, MemberLoginsWithPasswordHandler,
+    LogoutHandler, MemberDeletesAccountHandler, MemberLoginsWithPasswordHandler,
     MemberRegistersWithPasswordHandler, MemberVerifiesEmailHandler,
 };
 use crate::rest::transformer::{
@@ -19,6 +19,7 @@ use crate::token::{JwtTokenGenerator, StringTokenGenerator};
 use argentum_db_infrastructure::slqx_postgres::SqlxPostgresAdapter;
 use argentum_encryption_business::password::Encryptor;
 use argentum_log_business::LoggerTrait;
+use argentum_rest_infrastructure::service::CookieService;
 
 use argentum_standard_business::{
     data_type::id::Id,
@@ -47,8 +48,8 @@ use argentum_user_account_business::use_case::{
 use argentum_user_account_rest::{
     server::handler::{
         GuestRegistersTrait, GuestRequestsRestoreTokenTrait, GuestWithTokenChangesPasswordTrait,
-        MemberDeletesAccountTrait, MemberLoginsWithPasswordTrait, MemberRegistersWithPasswordTrait,
-        MemberVerifiesEmailTrait,
+        LogoutTrait, MemberDeletesAccountTrait, MemberLoginsWithPasswordTrait,
+        MemberRegistersWithPasswordTrait, MemberVerifiesEmailTrait,
     },
     user_account_rest_provide,
 };
@@ -116,9 +117,15 @@ where
         Ok(member_token_generator.clone())
     });
 
+    container.provide_factory::<dyn LogoutTrait<Id = UniqueId>, _>(|c| {
+        let cookie_service = c.resolve::<CookieService>()?;
+        Ok(Arc::new(LogoutHandler::new(cookie_service)))
+    });
+
     container.provide_factory::<dyn GuestRegistersTrait<Id = UniqueId>, _>(|c| {
         let uc = c.resolve::<GuestRegistersUc<UniqueId>>()?;
-        Ok(Arc::new(GuestRegistersHandler::new(uc)))
+        let cookie_service = c.resolve::<CookieService>()?;
+        Ok(Arc::new(GuestRegistersHandler::new(uc, cookie_service)))
     });
 
     container.provide_factory::<dyn GuestRequestsRestoreTokenTrait<Id = UniqueId>, _>(|c| {
@@ -146,12 +153,15 @@ where
         Ok(Arc::new(MemberDeletesAccountHandler::new(uc)))
     });
 
-    container.provide_factory::<dyn MemberLoginsWithPasswordTrait<Id = UniqueId>, _>(|c| {
+    container.provide_factory::<dyn MemberLoginsWithPasswordTrait<Id = UniqueId>, _>(move |c| {
         let uc = c.resolve::<MemberLoginsWithPasswordUc<UniqueId, L>>()?;
         let transformer = Arc::new(DtoToMemberLoginsWithPasswordParams::new());
+        let cookie_service = c.resolve::<CookieService>()?;
         Ok(Arc::new(MemberLoginsWithPasswordHandler::new(
             uc,
             transformer,
+            member_jwt_token_ttl,
+            cookie_service,
         )))
     });
 

@@ -10,8 +10,9 @@ use argentum_oidc_rest::{
     },
     server::handler::ExchangeCodeTrait,
 };
-use argentum_rest_infrastructure::data_type::error::{
-    BadRequestError, HttpError, InternalServerError, Unauthorized,
+use argentum_rest_infrastructure::{
+    data_type::error::{BadRequestError, HttpError, InternalServerError, Unauthorized},
+    service::CookieService,
 };
 use argentum_standard_business::invariant_violation::Violations;
 use argentum_standard_infrastructure::data_type::unique_id::UniqueId;
@@ -33,14 +34,24 @@ where
     L: LoggerTrait,
 {
     uc: Arc<UserExchangesCodeToTokenUc<UniqueId, L>>,
+    session_ttl_seconds: i64,
+    cookie_service: Arc<CookieService>,
 }
 
 impl<L> ExchangeCodeHandler<L>
 where
     L: LoggerTrait,
 {
-    pub fn new(uc: Arc<UserExchangesCodeToTokenUc<UniqueId, L>>) -> Self {
-        Self { uc }
+    pub fn new(
+        uc: Arc<UserExchangesCodeToTokenUc<UniqueId, L>>,
+        session_ttl_seconds: i64,
+        cookie_service: Arc<CookieService>,
+    ) -> Self {
+        Self {
+            uc,
+            session_ttl_seconds,
+            cookie_service,
+        }
     }
 }
 
@@ -75,12 +86,28 @@ where
             )
             .await
         {
-            Ok(data) => Ok(ExchangeCodeOperationResponseEnum::Status201(
-                CodeExchangedSuccessfullyResponse::new_application_json(ExchangeCodeResult::new(
-                    data.access_token,
-                    data.user_id.into(),
-                )),
-            )),
+            Ok(data) => {
+                let mut response = CodeExchangedSuccessfullyResponse::new_application_json(
+                    ExchangeCodeResult::new(data.user_id.into()),
+                );
+                self.cookie_service
+                    .set_auth_cookie(
+                        response.headers_mut(),
+                        "ag_member_session_token",
+                        &data.access_token,
+                        self.session_ttl_seconds,
+                    )
+                    .map_err(|e| {
+                        HttpError::InternalServerError(InternalServerError::new(Arc::new(e)))
+                    })?;
+                self.cookie_service
+                    .clear_auth_cookie(response.headers_mut(), "ag_guest_session_token")
+                    .map_err(|e| {
+                        HttpError::InternalServerError(InternalServerError::new(Arc::new(e)))
+                    })?;
+
+                Ok(ExchangeCodeOperationResponseEnum::Status201(response))
+            }
             Err(e) => match e {
                 CodeExchangerError::TokenData(s) => {
                     Err(HttpError::Unauthorized(Unauthorized::new(&s)))

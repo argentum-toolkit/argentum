@@ -1,6 +1,7 @@
 mod guest_registers_path_params;
 mod guest_requests_restore_token_path_params;
 mod guest_with_token_changes_password_path_params;
+mod logout_path_params;
 mod member_deletes_account_path_params;
 mod member_logins_with_password_path_params;
 mod member_registers_with_password_path_params;
@@ -9,6 +10,7 @@ mod member_verifies_email_path_params;
 pub use guest_registers_path_params::GuestRegistersPathParams;
 pub use guest_requests_restore_token_path_params::GuestRequestsRestoreTokenPathParams;
 pub use guest_with_token_changes_password_path_params::GuestWithTokenChangesPasswordPathParams;
+pub use logout_path_params::LogoutPathParams;
 pub use member_deletes_account_path_params::MemberDeletesAccountPathParams;
 pub use member_logins_with_password_path_params::MemberLoginsWithPasswordPathParams;
 pub use member_registers_with_password_path_params::MemberRegistersWithPasswordPathParams;

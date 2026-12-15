@@ -30,14 +30,9 @@ components:
     ExchangeCodeResult:
       type: object
       required:
-        - accessToken
         - userId
 
       properties:
-        accessToken:
-          type: string
-          description: JWT access token for API calls
-          example: "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."
         userId:
           type: string
           format: uuid

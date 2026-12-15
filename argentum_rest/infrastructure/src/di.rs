@@ -1,7 +1,7 @@
 use crate::service::{
-    BearerAuthenticator, ErrorHandler, ErrorPreHandler, HeaderParamsExtractor, PathParamsExtractor,
-    QueryParamsExtractor, RequestTransformer, ResponseToJsonTransformer, SchemaExtractor,
-    ValidationErrorTransformer,
+    BearerAuthenticator, CookieService, ErrorHandler, ErrorPreHandler, HeaderParamsExtractor,
+    PathParamsExtractor, QueryParamsExtractor, RequestTransformer, ResponseToJsonTransformer,
+    SchemaExtractor, ValidationErrorTransformer,
 };
 use argentum_log_business::LoggerTrait;
 use argentum_standard_business::{data_type::id::Id, di_container::Container};
@@ -13,6 +13,12 @@ where
     I: Id + 'static,
     L: LoggerTrait + 'static,
 {
+    container.provide_factory::<CookieService, _>(|_c| {
+        let prefix = std::env::var("ARGENTUM_AUTH_COOKIE_PREFIX")
+            .unwrap_or_else(|_| CookieService::DEFAULT_PREFIX.to_string());
+        Ok(Arc::new(CookieService::new(prefix)))
+    });
+
     container.provide_factory::<ValidationErrorTransformer, _>(|_c| {
         Ok(Arc::new(ValidationErrorTransformer::new()))
     });

@@ -19,6 +19,7 @@ where
     url_prefix: String,
     regex_user_account_email_verification: Regex,
     regex_user_account_guest_registration: Regex,
+    regex_user_account_logout: Regex,
     regex_user_account_member_userid: Regex,
     regex_user_account_password_login: Regex,
     regex_user_account_register: Regex,
@@ -37,6 +38,7 @@ where
     ) -> Self {
         let regex_user_account_email_verification = regex!(r"\/user-account\/email-verification$");
         let regex_user_account_guest_registration = regex!(r"\/user-account\/guest-registration$");
+        let regex_user_account_logout = regex!(r"\/user-account\/logout$");
         let regex_user_account_member_userid = regex!(
             r"\/user-account\/member\/(?<userId>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
         );
@@ -53,6 +55,7 @@ where
             url_prefix: url_prefix.into(),
             regex_user_account_email_verification,
             regex_user_account_guest_registration,
+            regex_user_account_logout,
             regex_user_account_member_userid,
             regex_user_account_password_login,
             regex_user_account_register,
@@ -90,6 +93,13 @@ where
             .captures(path)
             .is_some()
         {
+            return match *method {
+                Method::POST => true,
+                _ => false,
+            };
+        }
+
+        if self.regex_user_account_logout.captures(path).is_some() {
             return match *method {
                 Method::POST => true,
                 _ => false,
@@ -183,6 +193,15 @@ where
 
             return match *req.method() {
                 Method::POST => self.pre_handler.guest_registers(req, raw_path_params).await,
+                _ => self.error_pre_handler.method_not_allowed(req).await,
+            };
+        }
+
+        if self.regex_user_account_logout.captures(path).is_some() {
+            let raw_path_params = HashMap::new();
+
+            return match *req.method() {
+                Method::POST => self.pre_handler.logout(req, raw_path_params).await,
                 _ => self.error_pre_handler.method_not_allowed(req).await,
             };
         }

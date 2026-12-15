@@ -36,7 +36,25 @@ where
 
         let token: String = header.chars().skip(7).collect();
 
-        match self.uc.execute(&token).await {
+        self.auth_token(&token).await
+    }
+
+    pub async fn auth_tokens(&self, tokens: &[String]) -> Result<User<I>, HttpError> {
+        for token in tokens {
+            match self.auth_token(token).await {
+                Ok(user) => return Ok(user),
+                Err(HttpError::Unauthorized(_)) => {}
+                Err(error) => return Err(error),
+            }
+        }
+
+        Err(HttpError::Unauthorized(Unauthorized::new(
+            "can't authenticate",
+        )))
+    }
+
+    pub async fn auth_token(&self, token: &str) -> Result<User<I>, HttpError> {
+        match self.uc.execute(token).await {
             Ok(user) => Ok(user),
             Err(AuthenticationError::UserNotFound)
             | Err(AuthenticationError::WrongToken)

@@ -36,15 +36,15 @@ tags:
 paths:
   /exchange-code:
     post:
-      description: Exchanges the authorization code received after social login for an access token and user info. Requires JSON body with code and optional state for CSRF protection.
+      description: Exchanges the authorization code received after social login and binds the authenticated guest session to the member.
       operationId: exchangeCode
       tags:
       - oidc
       security:
-      - bearerAuth: []
+      - guestSessionCookie: []
       requestBody:
         $ref: '#/components/requestBodies/ExchangeCodeRequestBody'
-      summary: Exchange OAuth authorization code for access token
+      summary: Exchange OAuth authorization code for a member session
       responses:
         '201':
           $ref: '#/components/responses/CodeExchangedSuccessfully'
@@ -62,13 +62,8 @@ components:
   schemas:
     ExchangeCodeResult:
       required:
-      - accessToken
       - userId
       properties:
-        accessToken:
-          example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
-          description: JWT access token for API calls
-          type: string
         userId:
           example: 12345678-1234-1234-1234-123456789abc
           description: User ID (sub claim from JWT)
@@ -145,11 +140,16 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ExchangeCodeResult'
+      headers:
+        Set-Cookie:
+          description: HttpOnly member session cookie; guest cookie is cleared
+          required: false
+          deprecated: false
+          schema:
+            type: string
       description: Created
   securitySchemes:
-    bearerAuth:
-      scheme: bearer
-      type: http
-      name: ''
-      in: header
-      open_id_connect_url: ''
+    guestSessionCookie:
+      type: apiKey
+      name: ag_guest_session_token
+      in: cookie

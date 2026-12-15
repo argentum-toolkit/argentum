@@ -71,9 +71,9 @@ impl {{upper_camel operation.operationId}}FormProcessor {
     #[cfg(not(feature = "web"))]
     pub async fn submit(
         &self,
-        {{#if operation.security }}
+        {{#if operation.security }}{{#unless cookieAuth}}
         _auth_token: String,
-        {{/if}}
+        {{/unless}}{{/if}}
         {{#if needPathParams}}
         _path_params: {{upper_camel operation.operationId}}PathParams,
         {{/if}}
@@ -90,9 +90,9 @@ impl {{upper_camel operation.operationId}}FormProcessor {
     #[cfg(feature = "web")]
     pub async fn submit(
         &self,
-        {{#if operation.security }}
+        {{#if operation.security }}{{#unless cookieAuth}}
         auth_token: String,
-        {{/if}}
+        {{/unless}}{{/if}}
         {{#if needPathParams}}
         path_params: {{upper_camel operation.operationId}}PathParams,
         {{/if}}
@@ -109,9 +109,11 @@ impl {{upper_camel operation.operationId}}FormProcessor {
         use argentum_rest_infrastructure::data_type::{
             EmptyQueryParams, HttpParams, HttpRequest,
         };
-        {{~#if operation.security ~}}
+        {{~#if operation.security }}{{#unless cookieAuth}}
             use argentum_rest_infrastructure::data_type::AuthHeaderParams;
         {{else}}
+            use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+        {{/unless}}{{else}}
             use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
         {{/if}}
         use crate::client::Client;
@@ -148,7 +150,7 @@ impl {{upper_camel operation.operationId}}FormProcessor {
                 {{upper_camel operation.operationId}}PathParams::new(),
                 {{/if}}
                 EmptyQueryParams {},
-                {{#if operation.security }}AuthHeaderParams::new(auth_token){{else}}EmptyHeaderParams {}{{/if}},
+                {{#if operation.security}}{{#unless cookieAuth}}AuthHeaderParams::new(auth_token){{else}}EmptyHeaderParams {}{{/unless}}{{else}}EmptyHeaderParams {}{{/if}},
             ),
         );
 

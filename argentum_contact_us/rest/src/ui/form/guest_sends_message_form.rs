@@ -11,6 +11,7 @@ use dioxus::prelude::*;
 #[component]
 pub fn GuestSendsMessageForm(
     processor: GuestSendsMessageFormProcessor,
+
     guest_sends_message_schema: Option<GuestSendsMessageSchema>,
 ) -> Element {
     let mut values: Signal<GuestSendsMessageSchema> = match guest_sends_message_schema {
@@ -30,6 +31,7 @@ pub fn GuestSendsMessageForm(
                 e.prevent_default();
 
                 let processor = processor.clone();
+
 
                 spawn(async move {
                     processor.submit(

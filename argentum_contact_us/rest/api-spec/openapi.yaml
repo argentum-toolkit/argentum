@@ -68,7 +68,7 @@ paths:
       tags:
       - contact-us
       security:
-      - bearerAuth: []
+      - memberSessionCookie: []
       requestBody:
         $ref: '#/components/requestBodies/MemberSendsMessageRequestBody'
       summary: Member sends a message
@@ -259,9 +259,7 @@ components:
             $ref: '#/components/schemas/MessageCreated'
       description: Created
   securitySchemes:
-    bearerAuth:
-      scheme: bearer
-      type: http
-      name: ''
-      in: header
-      open_id_connect_url: ''
+    memberSessionCookie:
+      type: apiKey
+      name: ag_member_session_token
+      in: cookie

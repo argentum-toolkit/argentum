@@ -4,7 +4,7 @@ use argentum_rest_infrastructure::data_type::http_response::ContentTypeResponseT
 use crate::dto::schema::RegistrationWithPasswordResult;
 
 #[derive(Clone)]
-pub struct ApplicationJson(pub RegistrationWithPasswordResult, pub http::HeaderMap);
+pub struct ApplicationJson(pub RegistrationWithPasswordResult);
 
 impl ContentTypeResponseTrait for ApplicationJson {
     fn content_type(&self) -> Option<String> {
@@ -13,10 +13,6 @@ impl ContentTypeResponseTrait for ApplicationJson {
 
     fn body(&self) -> Box<dyn SerializableBody> {
         Box::new(self.0.clone())
-    }
-
-    fn headers(&self) -> http::HeaderMap {
-        self.1.clone()
     }
 }
 
@@ -27,13 +23,7 @@ pub enum MemberRegisteredSuccessfullyResponse {
 
 impl MemberRegisteredSuccessfullyResponse {
     pub fn new_application_json(r: RegistrationWithPasswordResult) -> Self {
-        Self::ApplicationJson(ApplicationJson(r, http::HeaderMap::new()))
-    }
-
-    pub fn headers_mut(&mut self) -> &mut http::HeaderMap {
-        match self {
-            Self::ApplicationJson(r) => &mut r.1,
-        }
+        Self::ApplicationJson(ApplicationJson(r))
     }
 
     pub fn to_content_type_response_trait(&self) -> Box<dyn ContentTypeResponseTrait> {

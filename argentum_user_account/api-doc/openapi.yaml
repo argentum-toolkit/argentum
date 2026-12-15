@@ -66,7 +66,7 @@ paths:
         - user-account
       operationId: MemberRegistersWithPassword
       security:
-        - bearerAuth: []
+        - guestSessionCookie: []
       requestBody:
         $ref:
           "./request.oas.yaml#/components/requestBodies/RegistrationWithPasswordReq\
@@ -93,7 +93,7 @@ paths:
         - user-account
       operationId: MemberLoginsWithPassword
       security:
-        - bearerAuth: []
+        - guestSessionCookie: []
       requestBody:
         $ref:
           "./request.oas.yaml#/components/requestBodies/LoginWithPasswordRequestBod\
@@ -121,7 +121,7 @@ paths:
         - user-account
       operationId: GuestRequestsRestoreToken
       security:
-        - bearerAuth: []
+        - guestSessionCookie: []
       requestBody:
         $ref:
           "./request.oas.yaml#/components/requestBodies/RequestRestoreTokenRequestB\
@@ -151,7 +151,7 @@ paths:
         - user-account
       operationId: GuestWithTokenChangesPassword
       security:
-        - bearerAuth: []
+        - guestSessionCookie: []
       requestBody:
         $ref: "./request.oas.yaml#/components/requestBodies/ChangePasswordRequestBody"
 
@@ -183,7 +183,7 @@ paths:
       tags:
         - user-account
       security:
-        - bearerAuth: []
+        - guestSessionCookie: []
       requestBody:
         $ref:
           "./request.oas.yaml#/components/requestBodies/EmailVerificationRequestBod\
@@ -210,7 +210,7 @@ paths:
         - user-account
       operationId: MemberDeletesAccount
       security:
-        - bearerAuth: []
+        - memberSessionCookie: []
       parameters:
         - name: userId
           in: path
@@ -238,12 +238,27 @@ paths:
       x-ag-form:
         submit-label: "Delete account"
 
+  /user-account/logout:
+    post:
+      summary: Log out from this browser
+      description: Clears the guest and member session cookies in this browser.
+      tags:
+        - user-account
+      operationId: Logout
+      responses:
+        "204":
+          $ref: "./response.oas.yaml#/components/responses/LoggedOut"
+
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      in: header
+    guestSessionCookie:
+      type: apiKey
+      in: cookie
+      name: ag_guest_session_token
+    memberSessionCookie:
+      type: apiKey
+      in: cookie
+      name: ag_member_session_token
 
 tags:
   - name: guest

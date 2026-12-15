@@ -11,7 +11,7 @@ use dioxus::prelude::*;
 #[component]
 pub fn GuestRequestsRestoreTokenForm(
     processor: GuestRequestsRestoreTokenFormProcessor,
-    auth_token: String,
+
     request_restore_token_schema: Option<RequestRestoreTokenSchema>,
 ) -> Element {
     let mut values: Signal<RequestRestoreTokenSchema> = match request_restore_token_schema {
@@ -31,11 +31,11 @@ pub fn GuestRequestsRestoreTokenForm(
                 e.prevent_default();
 
                 let processor = processor.clone();
-                let auth_token = auth_token.clone();
+
 
                 spawn(async move {
                     processor.submit(
-                        auth_token,
+
 
                         values,
                         violations,

@@ -1,5 +1,4 @@
 use super::Security;
-
 use std::str::FromStr;
 use web_sys::Storage;
 
@@ -9,61 +8,55 @@ pub struct SecurityRepository {
 
 impl SecurityRepository {
     pub fn new(local_storage: Storage) -> Self {
+        let _ = local_storage.delete("x_auth_token");
+        let _ = local_storage.delete("x_auth_user_token");
         Self { local_storage }
     }
 
     pub fn clear(&self) {
-        //TODO: use consts for keys
-        let _ = self.local_storage.delete("x_auth_token"); //guest
-        let _ = self.local_storage.delete("x_auth_user_token");
-        let _ = self.local_storage.delete("x_auth_user_id");
+        for key in [
+            "x_auth_token",
+            "x_auth_user_token",
+            "x_auth_user_id",
+            "x_auth_guest_session",
+        ] {
+            let _ = self.local_storage.delete(key);
+        }
     }
 
     pub fn read(&self) -> Option<Security> {
-        let guest_token = self.local_storage.get_item("x_auth_token").unwrap_or(None);
-
-        let member_token = self
-            .local_storage
-            .get_item("x_auth_user_token")
-            .unwrap_or(None);
         let user_id = self
             .local_storage
             .get_item("x_auth_user_id")
             .unwrap_or(None)
             .and_then(|id| uuid::Uuid::from_str(id.as_str()).ok());
 
-        let member = match (member_token.clone(), user_id) {
-            (Some(token), Some(id)) => Some(Security::Member(token, id)),
-            _ => None,
-        };
-
-        if let Some(a) = member {
-            Some(a)
-        } else if let Some(token) = guest_token {
-            Some(Security::Guest(token))
+        if let Some(user_id) = user_id {
+            Some(Security::Member(user_id))
+        } else if self
+            .local_storage
+            .get_item("x_auth_guest_session")
+            .unwrap_or(None)
+            .is_some()
+        {
+            Some(Security::Guest)
         } else {
             self.clear();
-
             None
         }
     }
 
     pub fn save(&self, security: Security) {
+        self.clear();
         match security {
-            Security::Guest(hash) => {
-                let _ = self.local_storage.delete("x_auth_user_token");
-                let _ = self.local_storage.delete("x_auth_user_id");
-
-                let _ = self.local_storage.set("x_auth_token", &hash);
+            Security::Guest => {
+                let _ = self.local_storage.set("x_auth_guest_session", "true");
             }
-            Security::Member(hash, member_id) => {
-                let _ = self.local_storage.delete("x_auth_token"); //guest
-
-                let _ = self.local_storage.set("x_auth_user_token", &hash);
+            Security::Member(user_id) => {
                 let _ = self
                     .local_storage
-                    .set("x_auth_user_id", &member_id.to_string());
+                    .set("x_auth_user_id", &user_id.to_string());
             }
-        };
+        }
     }
 }

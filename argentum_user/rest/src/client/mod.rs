@@ -39,16 +39,10 @@ impl Client {
 
         let client = reqwest::Client::new();
         //TODO: transform GetUserRequest into reqwest object
-        let res = client
-            .get(url)
-            .header("Accept", "application/json")
-            //TODO: add support of another authorization schemas
-            .header(
-                "authorization",
-                format!("Bearer {}", req.params.headers.authorization),
-            )
-            .send()
-            .await;
+        let request = client.get(url);
+        #[cfg(target_arch = "wasm32")]
+        let request = request.fetch_credentials_include();
+        let res = request.header("Accept", "application/json").send().await;
 
         match res {
             Ok(response) => match response.status() {

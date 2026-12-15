@@ -6,9 +6,7 @@ use crate::dto::request::{{upper_camel operation.operationId}}Request;
 use crate::server::handler::{{upper_camel operation.operationId}}Trait;
 {{/each}}
 use argentum_rest_infrastructure::data_type::error::HttpError;
-{{#if cookieAuthEnabled}}
-use argentum_rest_infrastructure::data_type::error::Unauthorized;
-{{/if}}
+
 use argentum_rest_infrastructure::data_type::{HttpResponse, RequestTrait};
 use argentum_rest_infrastructure::service::{
 {{#if bearerAuthEnabled}}
@@ -74,20 +72,20 @@ where
         raw_path_params: HashMap<&str, &str>,
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
-        {{#if operation.cookieAuthName}}
-        let cookie_api_key = self.cookie_extractor
-            .extract(request.get_headers(), "{{operation.cookieAuthName}}")
-            .ok_or_else(|| HttpError::Unauthorized(Unauthorized::new(
-                "Required authentication cookie is missing",
-            )))?;
+        {{#if operation.cookieAuthNames}}
+        let cookie_tokens: Vec<String> = [{{#each operation.cookieAuthNames}}"{{this}}",{{/each}}]
+            .iter()
+            .filter_map(|name| self.cookie_extractor.extract(request.get_headers(), name))
+            .collect();
         {{/if}}
         let req: {{upper_camel operation.operationId}}Request = self
             .request_transformer
             .transform(request, raw_path_params, raw_query_params)
             .await?;
-        {{#if operation.cookieAuthName}}
+        {{#if operation.cookieAuthNames}}
+            let user = self.bearer_auth.auth_tokens(&cookie_tokens).await?;
             let r = self.{{snake operation.operationId}}
-                .handle(req, cookie_api_key)
+                .handle(req, user)
                 .await?;
         {{else}}
             {{#if operation.security}}

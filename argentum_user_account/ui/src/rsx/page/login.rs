@@ -12,19 +12,16 @@ pub fn Login() -> Element {
     use_effect(move || mounted.set(true));
 
     #[cfg(feature = "web")]
-    let (auth_token, initialization_error) = {
+    let initialization_error = {
         use crate::security::ClientSideAuthenticator;
         let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
         let authenticator = authenticator.read();
 
-        (
-            authenticator.get_token(),
-            authenticator.initialization_error().map(str::to_string),
-        )
+        authenticator.initialization_error().map(str::to_string)
     };
 
     #[cfg(not(feature = "web"))]
-    let (auth_token, initialization_error) = (None::<String>, None::<String>);
+    let initialization_error = None::<String>;
 
     #[cfg(feature = "web")]
     let callbacks = {
@@ -40,7 +37,7 @@ pub fn Login() -> Element {
                 MemberLoggedInSuccessfullyResponse::ApplicationJson(j) => {
                     use argentum_standard_ui::service::external_redirect;
 
-                    authenticator.write().auth_user(j.0.token, j.0.user_id);
+                    authenticator.write().auth_user(j.0.user_id);
 
                     let _ = external_redirect(&home_url.0);
                 }
@@ -70,15 +67,10 @@ pub fn Login() -> Element {
                     h2 { "Sign in to your account" }
 
                     if mounted() {
-                        if let Some(auth_token) = auth_token {
-                            MemberLoginsWithPasswordForm {
-                                processor,
-                                auth_token,
-                            }
-                        } else if let Some(error) = initialization_error {
+                        if let Some(error) = initialization_error {
                             p { role: "alert", "Can't initialize authentication: {error}" }
                         } else {
-                            p { role: "status", "Preparing sign-in..." }
+                            MemberLoginsWithPasswordForm { processor }
                         }
                     } else {
                         p { role: "status", "Preparing sign-in..." }

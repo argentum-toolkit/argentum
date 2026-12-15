@@ -1,3 +1,4 @@
+use crate::generator::AuthCookieNameResolver;
 use crate::template::Renderer;
 use argentum_openapi_infrastructure::data_type::{
     ComponentRef, Method, Parameter, RefOrObject, SecurityRequirementObject, SpecificationRoot,
@@ -33,6 +34,7 @@ struct OperationData {
     need_body: bool,
     method: String,
     pub security: Option<Vec<SecurityRequirementObject>>,
+    pub cookie_auth: bool,
     pub responses: Vec<ResponseData>,
     pub parameters: Vec<Parameter>,
 }
@@ -124,11 +126,18 @@ fn to_enum_name(code: &str) -> Result<String, String> {
 
 pub struct ClientGenerator {
     renderer: Arc<Renderer>,
+    auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
 }
 
 impl ClientGenerator {
-    pub fn new(renderer: Arc<Renderer>) -> Self {
-        Self { renderer }
+    pub fn new(
+        renderer: Arc<Renderer>,
+        auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
+    ) -> Self {
+        Self {
+            renderer,
+            auth_cookie_name_resolver,
+        }
     }
 
     pub fn generate(&self, base_output_path: &str, spec: &SpecificationRoot) -> Result<(), String> {
@@ -241,6 +250,10 @@ impl ClientGenerator {
                 operations.push(OperationData {
                     method: method.to_string(),
                     need_body,
+                    cookie_auth: !self
+                        .auth_cookie_name_resolver
+                        .resolve(&operation, spec)?
+                        .is_empty(),
                     security: operation.security,
                     operation_id: operation.operation_id,
                     responses: response_data,

@@ -9,6 +9,11 @@ components:
   responses:
     CodeExchangedSuccessfully:
       description: Created
+      headers:
+        Set-Cookie:
+          description: HttpOnly member session cookie; guest cookie is cleared
+          schema:
+            type: string
       "content":
         "application/json":
           "schema":

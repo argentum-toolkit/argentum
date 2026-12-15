@@ -56,10 +56,10 @@ paths:
 
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      in: header
+    memberSessionCookie:
+      type: apiKey
+      in: cookie
+      name: ag_member_session_token
 
 tags:
   - name: contact-us

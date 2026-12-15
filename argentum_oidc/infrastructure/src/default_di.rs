@@ -14,6 +14,7 @@ use argentum_oidc_business::{
     use_case::UserExchangesCodeToTokenUc,
 };
 use argentum_oidc_rest::{oidc_rest_provide, server::handler::ExchangeCodeTrait};
+use argentum_rest_infrastructure::service::CookieService;
 use argentum_standard_business::di_container::{Container, DiError};
 use argentum_standard_infrastructure::data_type::unique_id::UniqueId;
 use sqlx::postgres::PgPoolOptions;
@@ -29,6 +30,7 @@ pub async fn oidc_infrastructure_provider<L>(
     google_client_id: impl Into<String>,
     google_client_secret: impl Into<String>,
     redirect_url: impl Into<String>,
+    member_session_ttl_seconds: i64,
     client: Arc<reqwest::Client>,
 ) -> Result<(), DiError>
 where
@@ -122,9 +124,14 @@ where
         Ok(Arc::new(providers))
     });
 
-    container.provide_factory::<dyn ExchangeCodeTrait<Id = UniqueId>, _>(|c| {
+    container.provide_factory::<dyn ExchangeCodeTrait<Id = UniqueId>, _>(move |c| {
         let uc = c.resolve::<UserExchangesCodeToTokenUc<UniqueId, L>>()?;
-        Ok(Arc::new(ExchangeCodeHandler::new(uc)))
+        let cookie_service = c.resolve::<CookieService>()?;
+        Ok(Arc::new(ExchangeCodeHandler::new(
+            uc,
+            member_session_ttl_seconds,
+            cookie_service,
+        )))
     });
     Ok(())
 }

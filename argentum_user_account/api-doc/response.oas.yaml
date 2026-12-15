@@ -3,12 +3,25 @@ openapi: 3.1.0
 info:
   title: User Account component's responses
   version: 0.4.0-dev
-paths: { }
+paths: {}
 
 components:
   responses:
+    LoggedOut:
+      description: No content
+      headers:
+        Set-Cookie:
+          description: Clears the guest and member session cookies
+          schema:
+            type: string
+
     GuestRegisteredSuccessfully:
       description: Created
+      headers:
+        Set-Cookie:
+          description: HttpOnly guest session cookie
+          schema:
+            type: string
       "content":
         "application/json":
           "schema":
@@ -23,6 +36,11 @@ components:
 
     MemberLoggedInSuccessfully:
       description: OK
+      headers:
+        Set-Cookie:
+          description: HttpOnly member session cookie
+          schema:
+            type: string
       "content":
         "application/json":
           "schema":

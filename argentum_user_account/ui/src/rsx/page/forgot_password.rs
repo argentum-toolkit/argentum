@@ -11,19 +11,16 @@ pub fn ForgotPassword() -> Element {
     use_effect(move || mounted.set(true));
 
     #[cfg(feature = "web")]
-    let (auth_token, initialization_error) = {
+    let initialization_error = {
         use crate::security::ClientSideAuthenticator;
         let authenticator = use_context::<Signal<ClientSideAuthenticator>>();
         let authenticator = authenticator.read();
 
-        (
-            authenticator.get_token(),
-            authenticator.initialization_error().map(str::to_string),
-        )
+        authenticator.initialization_error().map(str::to_string)
     };
 
     #[cfg(not(feature = "web"))]
-    let (auth_token, initialization_error) = (None::<String>, None::<String>);
+    let initialization_error = None::<String>;
 
     let on_empty_ok = EventHandler::new(move |_| {
         success.set(true);
@@ -51,11 +48,12 @@ pub fn ForgotPassword() -> Element {
                             a { class: "text-primary hover:underline", href: "/user-account/login", "Back to sign in" }
                         }
                     } else if mounted() {
-                        if let Some(auth_token) = auth_token {
+                        if let Some(error) = initialization_error {
+                            p { role: "alert", "Can't initialize authentication: {error}" }
+                        } else {
                             div { class: "[&_form>div:last-child]:flex [&_form>div:last-child]:justify-center",
                                 GuestRequestsRestoreTokenForm {
                                     processor,
-                                    auth_token,
                                     request_restore_token_schema: None,
                                 }
                             }
@@ -67,10 +65,6 @@ pub fn ForgotPassword() -> Element {
                             div { class: "text-center text-sm mt-5",
                                 a { class: "text-primary hover:underline", href: "/user-account/login", "Back to sign in" }
                             }
-                        } else if let Some(error) = initialization_error {
-                            p { role: "alert", "Can't initialize authentication: {error}" }
-                        } else {
-                            p { role: "status", "Preparing password recovery..." }
                         }
                     } else {
                         p { role: "status", "Preparing password recovery..." }

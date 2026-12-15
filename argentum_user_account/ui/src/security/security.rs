@@ -1,7 +1,7 @@
-pub type AuthHash = String;
 pub type UserId = uuid::Uuid;
 
+#[derive(Clone)]
 pub enum Security {
-    Guest(AuthHash),
-    Member(AuthHash, UserId),
+    Guest,
+    Member(UserId),
 }

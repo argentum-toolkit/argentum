@@ -63,8 +63,14 @@ pub(crate) fn AuthMenu<R: Routable + std::cmp::PartialEq>(props: AuthMenuProps<R
                 li {
                     link {
                         onclick: move |_| {
-                            authenticator().logout();
-                            let _ = redirect(props.logout_redirect.clone());
+                            let mut authenticator = authenticator;
+                            let redirect_to = props.logout_redirect.clone();
+                            spawn(async move {
+                                if let Err(error) = authenticator.write().logout().await {
+                                    dioxus_logger::tracing::error!("Logout failed: {error}");
+                                }
+                                let _ = redirect(redirect_to);
+                            });
                         },
                         href: "javascript:void(0)",
                         "Sign out",

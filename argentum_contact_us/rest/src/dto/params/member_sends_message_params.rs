@@ -1,16 +1,16 @@
 use crate::dto::path_params::MemberSendsMessagePathParams;
-use argentum_rest_infrastructure::data_type::AuthHeaderParams;
+use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
 use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
 
 //TODO: query params generator
 pub struct MemberSendsMessageParams {
-    pub headers: AuthHeaderParams,
+    pub headers: EmptyHeaderParams,
     pub path: MemberSendsMessagePathParams,
     pub query: EmptyQueryParams,
 }
 
 impl HttpParams for MemberSendsMessageParams {
-    type Headers = AuthHeaderParams;
+    type Headers = EmptyHeaderParams;
     type Path = MemberSendsMessagePathParams;
     type Query = EmptyQueryParams;
 

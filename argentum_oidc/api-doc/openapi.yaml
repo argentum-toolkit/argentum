@@ -39,13 +39,13 @@ externalDocs:
 paths:
   /exchange-code:
     post:
-      summary: Exchange OAuth authorization code for access token
-      description: Exchanges the authorization code received after social login for an access token and user info. Requires JSON body with code and optional state for CSRF protection.
+      summary: Exchange OAuth authorization code for a member session
+      description: Exchanges the authorization code received after social login and binds the authenticated guest session to the member.
       tags:
         - oidc
       operationId: exchangeCode
       security:
-        - bearerAuth: []
+        - guestSessionCookie: []
       requestBody:
         $ref: "./request.oas.yaml#/components/requestBodies/ExchangeCodeRequestBody"
       responses:
@@ -56,10 +56,10 @@ paths:
 
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      in: header
+    guestSessionCookie:
+      type: apiKey
+      in: cookie
+      name: ag_guest_session_token
 
 tags:
   - name: oidc

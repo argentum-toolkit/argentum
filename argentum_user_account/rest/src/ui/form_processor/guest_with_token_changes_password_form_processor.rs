@@ -68,7 +68,7 @@ impl GuestWithTokenChangesPasswordFormProcessor {
     #[cfg(not(feature = "web"))]
     pub async fn submit(
         &self,
-        _auth_token: String,
+
         _values: Signal<ChangePasswordSchema>,
         mut _violations: Signal<ViolationsDto>,
         mut _errors: Signal<Vec<String>>,
@@ -79,14 +79,14 @@ impl GuestWithTokenChangesPasswordFormProcessor {
     #[cfg(feature = "web")]
     pub async fn submit(
         &self,
-        auth_token: String,
+
         values: Signal<ChangePasswordSchema>,
         mut violations: Signal<ViolationsDto>,
         mut errors: Signal<Vec<String>>,
         mut disabled: Signal<bool>,
     ) {
         use crate::client::Client;
-        use argentum_rest_infrastructure::data_type::AuthHeaderParams;
+        use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
         use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams, HttpRequest};
 
         use crate::dto::operation_response_enum::GuestWithTokenChangesPasswordOperationResponseEnum;
@@ -109,7 +109,7 @@ impl GuestWithTokenChangesPasswordFormProcessor {
             GuestWithTokenChangesPasswordParams::new(
                 GuestWithTokenChangesPasswordPathParams::new(),
                 EmptyQueryParams {},
-                AuthHeaderParams::new(auth_token),
+                EmptyHeaderParams {},
             ),
         );
 

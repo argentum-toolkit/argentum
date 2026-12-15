@@ -8,7 +8,7 @@ use crate::security::rsx::AuthMenu;
 use argentum_rest_infrastructure::data_type::HttpParams;
 use argentum_rest_infrastructure::data_type::HttpRequest;
 use argentum_rest_infrastructure::data_type::{
-    AuthHeaderParams, EmptyQueryParams, EmptyRequestBody,
+    EmptyHeaderParams, EmptyQueryParams, EmptyRequestBody,
 };
 use argentum_user_rest::client::Client;
 use argentum_user_rest::dto::operation_response_enum::GetUserOperationResponseEnum;
@@ -48,9 +48,9 @@ pub fn AuthBar<R: Routable + std::cmp::PartialEq>(props: AuthBarProps<R>) -> Ele
             let req = GetUserRequest::new(
                 EmptyRequestBody {},
                 GetUserParams::new(
-                    GetUserPathParams::new(user.1),
+                    GetUserPathParams::new(user),
                     EmptyQueryParams {},
-                    AuthHeaderParams::new(user.0),
+                    EmptyHeaderParams {},
                 ),
             );
 
@@ -70,8 +70,12 @@ pub fn AuthBar<R: Routable + std::cmp::PartialEq>(props: AuthBarProps<R>) -> Ele
                                 );
 
                                 //todo: show error in pop-up
-                                authenticator().logout();
-                                let _ = redirect(logout_redirect_spawn);
+                                let mut logout_authenticator = authenticator;
+                                let logout_url = logout_redirect_spawn.clone();
+                                spawn(async move {
+                                    let _ = logout_authenticator.write().logout().await;
+                                    let _ = redirect(logout_url);
+                                });
 
                                 None
                             }
@@ -85,8 +89,12 @@ pub fn AuthBar<R: Routable + std::cmp::PartialEq>(props: AuthBarProps<R>) -> Ele
                                 );
 
                                 //todo: show error in pop-up
-                                authenticator().logout();
-                                let _ = redirect(logout_redirect_spawn);
+                                let mut logout_authenticator = authenticator;
+                                let logout_url = logout_redirect_spawn.clone();
+                                spawn(async move {
+                                    let _ = logout_authenticator.write().logout().await;
+                                    let _ = redirect(logout_url);
+                                });
 
                                 None
                             }
