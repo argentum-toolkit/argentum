@@ -149,6 +149,7 @@ cargo install dioxus-cli
 === V0.4
 
 * OIDC
+
 ** Store guest and member session tokens in secure, HttpOnly cookies
 *** Use explicit names: `ag_guest_session_token` and `ag_member_session_token`
 *** Add CSRF protection

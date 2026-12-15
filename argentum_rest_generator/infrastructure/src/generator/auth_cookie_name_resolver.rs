@@ -1,10 +1,34 @@
 use argentum_openapi_infrastructure::data_type::{Operation, SpecificationRoot};
 
-pub(crate) struct AuthCookieNameResolver;
+pub(crate) struct AuthCookieNameResolver {
+    prefix: String,
+}
 
 impl AuthCookieNameResolver {
-    pub fn new() -> Self {
-        Self
+    pub(crate) const DEFAULT_PREFIX: &'static str = "ag_";
+
+    pub fn new(prefix: impl Into<String>) -> Self {
+        Self {
+            prefix: prefix.into(),
+        }
+    }
+
+    pub(crate) fn resolve_spec(&self, spec: &SpecificationRoot) -> SpecificationRoot {
+        let mut spec = spec.clone();
+
+        for scheme in spec.components.security_schemes.values_mut() {
+            if scheme.security_scheme_type == "apiKey" && scheme.in_location == "cookie" {
+                scheme.name = self.resolve_name(&scheme.name);
+            }
+        }
+
+        spec
+    }
+
+    fn resolve_name(&self, name: &str) -> String {
+        name.strip_prefix(Self::DEFAULT_PREFIX)
+            .map(|suffix| format!("{}{suffix}", self.prefix))
+            .unwrap_or_else(|| name.to_string())
     }
 
     pub fn resolve(
@@ -23,7 +47,10 @@ impl AuthCookieNameResolver {
                     && scheme.security_scheme_type == "apiKey"
                     && scheme.in_location == "cookie"
                 {
-                    cookie_names.push((requirement.schemes().count(), scheme.name.clone()));
+                    cookie_names.push((
+                        requirement.schemes().count(),
+                        self.resolve_name(&scheme.name),
+                    ));
                 }
             }
         }
@@ -55,20 +82,20 @@ mod tests {
     use super::AuthCookieNameResolver;
     use argentum_openapi_infrastructure::data_type::SpecificationRoot;
 
-    fn spec_with_security(security: &str) -> SpecificationRoot {
+    fn spec_with_security(security: &str, cookie_name: &str) -> SpecificationRoot {
         serde_yaml_ng::from_str(&format!(
-            "openapi: 3.0.0\ninfo: {{title: test, version: '1'}}\npaths:\n  /test:\n    get:\n      operationId: Test\n      security: {security}\n      responses: {{}}\ncomponents:\n  securitySchemes:\n    sessionCookie:\n      type: apiKey\n      in: cookie\n      name: session-id\n"
+            "openapi: 3.0.0\ninfo: {{title: test, version: '1'}}\npaths:\n  /test:\n    get:\n      operationId: Test\n      security: {security}\n      responses: {{}}\ncomponents:\n  securitySchemes:\n    sessionCookie:\n      type: apiKey\n      in: cookie\n      name: {cookie_name}\n"
         ))
         .unwrap()
     }
 
     #[test]
     fn finds_cookie_api_key_name_for_operation() {
-        let spec = spec_with_security("[{sessionCookie: []}]");
+        let spec = spec_with_security("[{sessionCookie: []}]", "session-id");
         let operation = spec.operations().remove(0);
 
         assert_eq!(
-            AuthCookieNameResolver::new()
+            AuthCookieNameResolver::new("ag_")
                 .resolve(&operation, &spec)
                 .unwrap(),
             Some("session-id".to_string())
@@ -76,12 +103,34 @@ mod tests {
     }
 
     #[test]
+    fn replaces_default_prefix_in_cookie_name_and_generated_spec() {
+        let spec = spec_with_security("[{sessionCookie: []}]", "ag_member_session_token");
+        let operation = spec.operations().remove(0);
+        let resolver = AuthCookieNameResolver::new("preffix_");
+
+        assert_eq!(
+            resolver.resolve(&operation, &spec).unwrap(),
+            Some("preffix_member_session_token".to_string())
+        );
+
+        let generated_spec = resolver.resolve_spec(&spec);
+        assert_eq!(
+            generated_spec.components.security_schemes["sessionCookie"].name,
+            "preffix_member_session_token"
+        );
+        assert_eq!(
+            spec.components.security_schemes["sessionCookie"].name,
+            "ag_member_session_token"
+        );
+    }
+
+    #[test]
     fn rejects_cookie_api_key_combined_with_other_security_schemes() {
-        let spec = spec_with_security("[{sessionCookie: [], other: []}]");
+        let spec = spec_with_security("[{sessionCookie: [], other: []}]", "session-id");
         let operation = spec.operations().remove(0);
 
         assert!(
-            AuthCookieNameResolver::new()
+            AuthCookieNameResolver::new("ag_")
                 .resolve(&operation, &spec)
                 .is_err()
         );

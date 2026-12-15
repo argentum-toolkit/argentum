@@ -185,8 +185,10 @@ where
 
     //services
     let renderer = template_di.renderer;
-    let auth_cookie_name_resolver = Arc::new(AuthCookieNameResolver::new());
-    let oas_yaml_generator = Arc::new(OasYamlGenerator::new());
+    let auth_cookie_name_prefix = std::env::var("ARGENTUM_AUTH_COOKIE_PREFIX")
+        .unwrap_or_else(|_| AuthCookieNameResolver::DEFAULT_PREFIX.to_string());
+    let auth_cookie_name_resolver = Arc::new(AuthCookieNameResolver::new(auth_cookie_name_prefix));
+    let oas_yaml_generator = Arc::new(OasYamlGenerator::new(auth_cookie_name_resolver.clone()));
     let dto_generator = Arc::new(DtoGenerator::new(renderer.clone()));
     let path_param_generator = Arc::new(PathParamsGenerator::new(renderer.clone()));
     let schema_param_generator = Arc::new(ParamsGenerator::new(
