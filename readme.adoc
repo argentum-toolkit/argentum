@@ -149,12 +149,11 @@ cargo install dioxus-cli
 === V0.4
 
 * OIDC
-
 ** Store guest and member session tokens in secure, HttpOnly cookies
 *** Use explicit names: `ag_guest_session_token` and `ag_member_session_token`
-*** Add CSRF protection
 ** Add support of refresh token
 ** revoke sesion after password reset
+** if logout if oidc providers (google or github) dropped session
 ** check if logout revokes session
 ** change/set password
 
@@ -171,6 +170,8 @@ cargo install dioxus-cli
 ** ?generate inline objects
 ** tests
 ** fix generator for cases when string field parses as integer
+
+* Add CSRF protection
 
 * DB
 ** ?Foreign key for session
