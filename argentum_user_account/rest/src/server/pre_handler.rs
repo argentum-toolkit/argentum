@@ -75,10 +75,8 @@ where
             .await?;
         let r = self.guest_registers.handle(req).await?;
 
-        Ok(HttpResponse::new(
-            r.to_status_code(),
-            r.to_response().body(),
-        ))
+        let response = r.to_response();
+        Ok(HttpResponse::new(r.to_status_code(), response.body()).with_headers(response.headers()))
     }
 
     pub async fn guest_requests_restore_token(
@@ -94,10 +92,8 @@ where
         let user = self.bearer_auth.auth(&req.params.headers).await?;
         let r = self.guest_requests_restore_token.handle(req, user).await?;
 
-        Ok(HttpResponse::new(
-            r.to_status_code(),
-            r.to_response().body(),
-        ))
+        let response = r.to_response();
+        Ok(HttpResponse::new(r.to_status_code(), response.body()).with_headers(response.headers()))
     }
 
     pub async fn guest_with_token_changes_password(
@@ -116,10 +112,8 @@ where
             .handle(req, user)
             .await?;
 
-        Ok(HttpResponse::new(
-            r.to_status_code(),
-            r.to_response().body(),
-        ))
+        let response = r.to_response();
+        Ok(HttpResponse::new(r.to_status_code(), response.body()).with_headers(response.headers()))
     }
 
     pub async fn member_deletes_account(
@@ -135,10 +129,8 @@ where
         let user = self.bearer_auth.auth(&req.params.headers).await?;
         let r = self.member_deletes_account.handle(req, user).await?;
 
-        Ok(HttpResponse::new(
-            r.to_status_code(),
-            r.to_response().body(),
-        ))
+        let response = r.to_response();
+        Ok(HttpResponse::new(r.to_status_code(), response.body()).with_headers(response.headers()))
     }
 
     pub async fn member_logins_with_password(
@@ -154,10 +146,8 @@ where
         let user = self.bearer_auth.auth(&req.params.headers).await?;
         let r = self.member_logins_with_password.handle(req, user).await?;
 
-        Ok(HttpResponse::new(
-            r.to_status_code(),
-            r.to_response().body(),
-        ))
+        let response = r.to_response();
+        Ok(HttpResponse::new(r.to_status_code(), response.body()).with_headers(response.headers()))
     }
 
     pub async fn member_registers_with_password(
@@ -176,10 +166,8 @@ where
             .handle(req, user)
             .await?;
 
-        Ok(HttpResponse::new(
-            r.to_status_code(),
-            r.to_response().body(),
-        ))
+        let response = r.to_response();
+        Ok(HttpResponse::new(r.to_status_code(), response.body()).with_headers(response.headers()))
     }
 
     pub async fn member_verifies_email(
@@ -195,9 +183,7 @@ where
         let user = self.bearer_auth.auth(&req.params.headers).await?;
         let r = self.member_verifies_email.handle(req, user).await?;
 
-        Ok(HttpResponse::new(
-            r.to_status_code(),
-            r.to_response().body(),
-        ))
+        let response = r.to_response();
+        Ok(HttpResponse::new(r.to_status_code(), response.body()).with_headers(response.headers()))
     }
 }

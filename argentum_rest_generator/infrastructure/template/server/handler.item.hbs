@@ -2,7 +2,7 @@ use crate::dto::request::{{ upper_camel operation.operationId }}Request;
 use crate::dto::operation_response_enum::{{ upper_camel operation.operationId }}OperationResponseEnum;
 use argentum_rest_infrastructure::data_type::error::{HttpError, NotImplementedError};
 use argentum_standard_business::data_type::id::Id;
-{{#if operation.security}}use argentum_user_business::entity::user::User;{{/if}}
+{{#if operation.security}}{{#unless cookieAuthName}}use argentum_user_business::entity::user::User;{{/unless}}{{/if}}
 
 use async_trait::async_trait;
 
@@ -13,7 +13,7 @@ pub trait {{ upper_camel operation.operationId }}Trait: Send + Sync {
     async fn handle(
         &self,
         _req: {{ upper_camel operation.operationId }}Request,
-        {{#if operation.security}}_user: User<Self::Id>,{{/if}}
+        {{#if cookieAuthName}}_cookie_api_key: String,{{else}}{{#if operation.security}}_user: User<Self::Id>,{{/if}}{{/if}}
     ) -> Result<{{ upper_camel operation.operationId }}OperationResponseEnum, HttpError> {
         Err(HttpError::NotImplemented(NotImplementedError::new()))
     }

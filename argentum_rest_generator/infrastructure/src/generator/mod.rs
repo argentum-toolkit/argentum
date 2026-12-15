@@ -1,3 +1,4 @@
+mod auth_cookie_name_resolver;
 mod cargo_toml_generator;
 mod combiner;
 mod di_generator;
@@ -8,6 +9,7 @@ mod loader;
 mod oas_yaml_generator;
 mod openapi_generator;
 mod readme_adoc_generator;
+pub(crate) use auth_cookie_name_resolver::AuthCookieNameResolver;
 pub(crate) mod server;
 pub(crate) mod ui;
 

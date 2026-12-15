@@ -11,7 +11,7 @@ use {{schemaName}};
 
 {{#each content as |schemaName|}}
 #[derive(Clone)]
-pub struct {{content_type_to_type @key}}(pub {{trim_mod schemaName}});
+pub struct {{content_type_to_type @key}}(pub {{trim_mod schemaName}}, pub http::HeaderMap);
 {{/each}}
 
 {{#each content as |schemaName|}}
@@ -23,8 +23,13 @@ impl ContentTypeResponseTrait for {{content_type_to_type @key}} {
     fn body(&self) -> Box<dyn SerializableBody> {
         Box::new(self.0.clone())
     }
+
+    fn headers(&self) -> http::HeaderMap {
+        self.1.clone()
+    }
 }
 {{/each}}
+
 
 #[derive(Clone)]
 pub enum {{ upper_camel responseName }}Response {
@@ -41,14 +46,25 @@ impl {{ upper_camel responseName }}Response {
 {{#if content}}
     {{#each content as |schemaName|}}
     pub fn new_{{snake (content_type_to_type @key)}}(r: {{trim_mod schemaName}}) -> Self{
-        Self::{{content_type_to_type @key}}({{content_type_to_type @key}}(r))
+        Self::{{content_type_to_type @key}}({{content_type_to_type @key}}(r, http::HeaderMap::new()))
     }
     {{/each}}
 {{else}}
     pub fn new_no_content() -> Self{
-        Self::NoContent(NoContent {})
+        Self::NoContent(NoContent::new())
     }
 {{/if}}
+
+    pub fn headers_mut(&mut self) -> &mut http::HeaderMap {
+        match self {
+        {{#each content as |schemaName|}}
+            Self::{{upper_camel (content_type_to_type @key)}}(r) => &mut r.1,
+        {{/each}}
+        {{#unless content}}
+            Self::NoContent(r) => r.headers_mut(),
+        {{/unless}}
+        }
+    }
 
     pub fn to_content_type_response_trait(&self) -> Box<dyn ContentTypeResponseTrait> {
     {{#if content}}
@@ -58,7 +74,9 @@ impl {{ upper_camel responseName }}Response {
             {{/each}}
         }
     {{else}}
-        NoContent::new_boxed()
+        match self {
+            Self::NoContent(r) => Box::new(r.clone()),
+        }
     {{/if}}
     }
 }

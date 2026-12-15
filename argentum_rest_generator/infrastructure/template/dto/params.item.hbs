@@ -1,5 +1,5 @@
 use crate::dto::path_params::{{upper_camel operation.operationId }}PathParams;
-{{#if operation.security ~}}
+{{#if hasHeaderAuth ~}}
     use argentum_rest_infrastructure::data_type::AuthHeaderParams;
 {{else}}
     use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
@@ -8,13 +8,13 @@ use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
 
 //TODO: query params generator
 pub struct {{upper_camel operation.operationId }}Params {
-    pub headers: {{#if operation.security }}AuthHeaderParams{{else}}EmptyHeaderParams{{/if}},
+    pub headers: {{#if hasHeaderAuth }}AuthHeaderParams{{else}}EmptyHeaderParams{{/if}},
     pub path: {{upper_camel  operation.operationId }}PathParams,
     pub query: EmptyQueryParams,
 }
 
 impl HttpParams for {{upper_camel  operation.operationId }}Params {
-    type Headers = {{#if operation.security }}AuthHeaderParams{{else}}EmptyHeaderParams{{/if}};
+    type Headers = {{#if hasHeaderAuth }}AuthHeaderParams{{else}}EmptyHeaderParams{{/if}};
     type Path = {{upper_camel  operation.operationId }}PathParams;
     type Query = EmptyQueryParams;
 

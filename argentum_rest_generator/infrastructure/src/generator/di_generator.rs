@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::generator::AuthCookieNameResolver;
 use crate::template::Renderer;
 use argentum_openapi_infrastructure::data_type::{Operation, SpecificationRoot};
 
@@ -10,17 +11,24 @@ const TEMPLATE: &str = "di";
 #[serde(rename_all = "camelCase")]
 struct Data {
     pub operations: Vec<Operation>,
-    pub security_enabled: bool,
+    pub bearer_auth_enabled: bool,
     pub component_name: String,
 }
 
 pub(crate) struct DiGenerator {
     renderer: Arc<Renderer>,
+    auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
 }
 
 impl DiGenerator {
-    pub fn new(renderer: Arc<Renderer>) -> Self {
-        Self { renderer }
+    pub fn new(
+        renderer: Arc<Renderer>,
+        auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
+    ) -> Self {
+        Self {
+            renderer,
+            auth_cookie_name_resolver,
+        }
     }
 
     pub fn generate(
@@ -31,19 +39,16 @@ impl DiGenerator {
     ) -> Result<(), String> {
         let operations = spec.operations();
 
-        let mut security_enabled = false;
+        let mut bearer_auth_enabled = false;
 
-        for operation in operations.clone().into_iter() {
-            if operation.security.is_some() {
-                security_enabled = true;
-
-                break;
-            }
+        for operation in &operations {
+            let cookie_auth_name = self.auth_cookie_name_resolver.resolve(operation, spec)?;
+            bearer_auth_enabled |= operation.security.is_some() && cookie_auth_name.is_none();
         }
 
         let data = Data {
             operations,
-            security_enabled,
+            bearer_auth_enabled,
             component_name: component_name.to_owned(),
         };
 

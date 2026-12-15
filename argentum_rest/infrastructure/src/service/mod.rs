@@ -1,4 +1,5 @@
 mod bearer_authenticator;
+mod cookie_extractor;
 mod error_handler;
 pub mod error_pre_handler;
 mod header_params_extractor;
@@ -15,6 +16,7 @@ pub mod server;
 mod validation_error_transformer;
 
 pub use bearer_authenticator::BearerAuthenticator;
+pub use cookie_extractor::CookieExtractor;
 pub use error_handler::ErrorHandler;
 pub use error_pre_handler::ErrorPreHandler;
 pub use header_params_extractor::HeaderParamsExtractor;

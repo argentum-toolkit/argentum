@@ -12,8 +12,8 @@ use crate::generator::ui::{
     CallbacksGenerator, FormGenerator, FormProcessorGenerator, InputGenerator, UiGenerator,
 };
 use crate::generator::{
-    CargoTomlGenerator, Combiner, DiGenerator, GitIgnoreGenerator, LibGenerator, OasLoader,
-    OasYamlGenerator, OpenApiGenerator, ReadmeAdocGenerator,
+    AuthCookieNameResolver, CargoTomlGenerator, Combiner, DiGenerator, GitIgnoreGenerator,
+    LibGenerator, OasLoader, OasYamlGenerator, OpenApiGenerator, ReadmeAdocGenerator,
 };
 
 use argentum_log_business::LoggerTrait;
@@ -185,23 +185,36 @@ where
 
     //services
     let renderer = template_di.renderer;
+    let auth_cookie_name_resolver = Arc::new(AuthCookieNameResolver::new());
     let oas_yaml_generator = Arc::new(OasYamlGenerator::new());
     let dto_generator = Arc::new(DtoGenerator::new(renderer.clone()));
     let path_param_generator = Arc::new(PathParamsGenerator::new(renderer.clone()));
-    let schema_param_generator = Arc::new(ParamsGenerator::new(renderer.clone()));
+    let schema_param_generator = Arc::new(ParamsGenerator::new(
+        renderer.clone(),
+        auth_cookie_name_resolver.clone(),
+    ));
     let operation_response_enum_generator =
         Arc::new(OperationResponseEnumGenerator::new(renderer.clone()));
     let response_generator = Arc::new(ResponseGenerator::new(renderer.clone()));
     let request_generator = Arc::new(RequestGenerator::new(renderer.clone()));
-    let handler_generator = Arc::new(HandlerGenerator::new(renderer.clone()));
-    let pre_handler_generator = Arc::new(PreHandlerGenerator::new(renderer.clone()));
+    let handler_generator = Arc::new(HandlerGenerator::new(
+        renderer.clone(),
+        auth_cookie_name_resolver.clone(),
+    ));
+    let pre_handler_generator = Arc::new(PreHandlerGenerator::new(
+        renderer.clone(),
+        auth_cookie_name_resolver.clone(),
+    ));
     let regex_factory = Arc::new(RegexFactory::new(
         Arc::new(StringFactory::new()),
         Arc::new(IntegerFactory::new()),
     ));
     let router_generator = Arc::new(RouterGenerator::new(renderer.clone(), regex_factory));
     let server_generator = Arc::new(ServerGenerator::new(renderer.clone()));
-    let di_generator = Arc::new(DiGenerator::new(renderer.clone()));
+    let di_generator = Arc::new(DiGenerator::new(
+        renderer.clone(),
+        auth_cookie_name_resolver,
+    ));
     let lib_generator = Arc::new(LibGenerator::new(renderer.clone()));
     let cargo_toml_generator = Arc::new(CargoTomlGenerator::new(renderer.clone()));
     let readme_adoc_generator = Arc::new(ReadmeAdocGenerator::new(renderer.clone()));

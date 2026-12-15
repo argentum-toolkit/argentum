@@ -6,10 +6,16 @@ use crate::dto::request::{{upper_camel operation.operationId}}Request;
 use crate::server::handler::{{upper_camel operation.operationId}}Trait;
 {{/each}}
 use argentum_rest_infrastructure::data_type::error::HttpError;
+{{#if cookieAuthEnabled}}
+use argentum_rest_infrastructure::data_type::error::Unauthorized;
+{{/if}}
 use argentum_rest_infrastructure::data_type::{HttpResponse, RequestTrait};
 use argentum_rest_infrastructure::service::{
-{{#if securityEnabled}}
+{{#if bearerAuthEnabled}}
     BearerAuthenticator,
+{{/if}}
+{{#if cookieAuthEnabled}}
+    CookieExtractor,
 {{/if}}
     RequestTransformer
 };
@@ -23,8 +29,11 @@ where
     I: Id,
 {
     request_transformer: Arc<RequestTransformer>,
-    {{#if securityEnabled}}
+    {{#if bearerAuthEnabled}}
         bearer_auth: Arc<BearerAuthenticator<I>>,
+    {{/if}}
+    {{#if cookieAuthEnabled}}
+        cookie_extractor: CookieExtractor,
     {{/if}}
     {{#each operations as |operation|}}
     {{snake operation.operationId}}: Arc<dyn {{upper_camel operation.operationId}}Trait<Id = I>>,
@@ -37,7 +46,7 @@ where
 {
     pub fn new(
         request_transformer: Arc<RequestTransformer>,
-        {{#if securityEnabled}}
+        {{#if bearerAuthEnabled}}
             bearer_auth: Arc<BearerAuthenticator<I>>,
         {{/if}}
         {{#each operations as |operation|}}
@@ -46,8 +55,11 @@ where
     ) -> Self {
         Self {
             request_transformer,
-            {{#if securityEnabled}}
+            {{#if bearerAuthEnabled}}
                 bearer_auth,
+            {{/if}}
+            {{#if cookieAuthEnabled}}
+                cookie_extractor: CookieExtractor::new(),
             {{/if}}
             {{#each operations as |operation|}}
                 {{snake operation.operationId}},
@@ -62,18 +74,33 @@ where
         raw_path_params: HashMap<&str, &str>,
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
+        {{#if operation.cookieAuthName}}
+        let cookie_api_key = self.cookie_extractor
+            .extract(request.get_headers(), "{{operation.cookieAuthName}}")
+            .ok_or_else(|| HttpError::Unauthorized(Unauthorized::new(
+                "Required authentication cookie is missing",
+            )))?;
+        {{/if}}
         let req: {{upper_camel operation.operationId}}Request = self
             .request_transformer
             .transform(request, raw_path_params, raw_query_params)
             .await?;
-        {{#if operation.security}}
-            let user = self.bearer_auth.auth(&req.params.headers).await?;
-            let r = self.{{snake operation.operationId}}.handle(req, user).await?;
+        {{#if operation.cookieAuthName}}
+            let r = self.{{snake operation.operationId}}
+                .handle(req, cookie_api_key)
+                .await?;
         {{else}}
-            let r = self.{{snake operation.operationId}}.handle(req).await?;
+            {{#if operation.security}}
+                let user = self.bearer_auth.auth(&req.params.headers).await?;
+                let r = self.{{snake operation.operationId}}.handle(req, user).await?;
+            {{else}}
+                let r = self.{{snake operation.operationId}}.handle(req).await?;
+            {{/if}}
         {{/if}}
 
-        Ok(HttpResponse::new(r.to_status_code(), r.to_response().body()))
+        let response = r.to_response();
+        Ok(HttpResponse::new(r.to_status_code(), response.body())
+            .with_headers(response.headers()))
     }
 
     {{/each}}

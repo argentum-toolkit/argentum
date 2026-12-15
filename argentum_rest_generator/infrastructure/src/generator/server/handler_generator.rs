@@ -1,29 +1,53 @@
+use crate::generator::AuthCookieNameResolver;
 use crate::template::Renderer;
 use argentum_openapi_infrastructure::data_type::{Operation, SpecificationRoot};
 use convert_case::{Case, Casing};
+use serde::Serialize;
 use std::collections::HashMap;
 use std::sync::Arc;
 
 pub(crate) struct HandlerGenerator {
     renderer: Arc<Renderer>,
+    auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
 }
 
 const MOD_PATH: &str = "/src/server/handler/mod.rs";
 const MOD_TEMPLATE: &str = "server/handler.mod";
 const ITEM_TEMPLATE: &str = "server/handler.item";
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ItemData {
+    operation: Operation,
+    cookie_auth_name: Option<String>,
+}
+
 impl HandlerGenerator {
-    pub fn new(renderer: Arc<Renderer>) -> Self {
-        Self { renderer }
+    pub fn new(
+        renderer: Arc<Renderer>,
+        auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
+    ) -> Self {
+        Self {
+            renderer,
+            auth_cookie_name_resolver,
+        }
     }
 
-    fn generate_item(&self, base_output_path: &str, operation: &Operation) -> Result<(), String> {
+    fn generate_item(
+        &self,
+        base_output_path: &str,
+        operation: &Operation,
+        spec: &SpecificationRoot,
+    ) -> Result<(), String> {
         let file_path = format!(
             "/src/server/handler/{}_handler.rs",
             operation.operation_id.to_case(Case::Snake)
         );
 
-        let data = HashMap::from([("operation", operation)]);
+        let data = ItemData {
+            operation: operation.clone(),
+            cookie_auth_name: self.auth_cookie_name_resolver.resolve(operation, spec)?,
+        };
 
         self.renderer
             .render(base_output_path, ITEM_TEMPLATE, &data, file_path.as_str())?;
@@ -47,7 +71,7 @@ impl HandlerGenerator {
         self.generate_mod(base_output_path, operations.clone())?;
 
         for operation in operations.into_iter() {
-            self.generate_item(base_output_path, &operation)?;
+            self.generate_item(base_output_path, &operation, spec)?;
         }
 
         Ok(())
