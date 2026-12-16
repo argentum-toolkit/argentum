@@ -1,5 +1,6 @@
 use crate::dto::response::CodeExchangedSuccessfullyResponse;
 use crate::dto::response::Status400Response;
+use crate::dto::response::Status401Response;
 
 use crate::dto::schema::ExchangeCodeResult as ExchangeCodeResultSchema;
 use crate::dto::schema::ProblemDetail as ProblemDetailSchema;
@@ -57,6 +58,12 @@ impl Client {
                 StatusCode::BAD_REQUEST => match response.json::<ProblemDetailSchema>().await {
                     Ok(data) => Ok(ExchangeCodeOperationResponseEnum::Status400(
                         Status400Response::new_application_problem_json(data),
+                    )),
+                    Err(e) => Err(e.to_string()),
+                },
+                StatusCode::UNAUTHORIZED => match response.json::<ProblemDetailSchema>().await {
+                    Ok(data) => Ok(ExchangeCodeOperationResponseEnum::Status401(
+                        Status401Response::new_application_problem_json(data),
                     )),
                     Err(e) => Err(e.to_string()),
                 },

@@ -5,5 +5,3 @@ services:
 
     tmpfs:
       - /tmp:exec,size=8G
-
-    #TODO: close ports for production mode

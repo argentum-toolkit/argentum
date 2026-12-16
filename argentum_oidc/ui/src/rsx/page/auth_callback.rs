@@ -28,6 +28,7 @@ pub fn AuthCallback(provider: String, code: String, state: String) -> Element {
 
         use argentum_oidc_rest::dto::operation_response_enum::ExchangeCodeOperationResponseEnum::Status201;
         use argentum_oidc_rest::dto::operation_response_enum::ExchangeCodeOperationResponseEnum::Status400;
+        use argentum_oidc_rest::dto::operation_response_enum::ExchangeCodeOperationResponseEnum::Status401;
         use argentum_oidc_rest::dto::response::CodeExchangedSuccessfullyResponse::ApplicationJson;
         use argentum_oidc_rest::dto::response::Status400Response::ApplicationProblemJson;
 
@@ -73,6 +74,9 @@ pub fn AuthCallback(provider: String, code: String, state: String) -> Element {
                             let _ = external_redirect(&home);
                         }
                         Status400(ApplicationProblemJson(j)) => {
+                            status.set(Status::Failed(j.0.title));
+                        }
+                        Status401(argentum_oidc_rest::dto::response::Status401Response::ApplicationProblemJson(j)) => {
                             status.set(Status::Failed(j.0.title));
                         }
                     },

@@ -3,10 +3,12 @@ use http::StatusCode;
 
 use crate::dto::response::CodeExchangedSuccessfullyResponse;
 use crate::dto::response::Status400Response;
+use crate::dto::response::Status401Response;
 
 pub enum ExchangeCodeOperationResponseEnum {
     Status201(CodeExchangedSuccessfullyResponse),
     Status400(Status400Response),
+    Status401(Status401Response),
 }
 
 impl ExchangeCodeOperationResponseEnum {
@@ -18,6 +20,9 @@ impl ExchangeCodeOperationResponseEnum {
             Self::Status400(_) => {
                 StatusCode::from_u16(400).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR)
             }
+            Self::Status401(_) => {
+                StatusCode::from_u16(401).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR)
+            }
         }
     }
 
@@ -25,6 +30,7 @@ impl ExchangeCodeOperationResponseEnum {
         match self {
             Self::Status201(r) => r.to_content_type_response_trait(),
             Self::Status400(r) => r.to_content_type_response_trait(),
+            Self::Status401(r) => r.to_content_type_response_trait(),
         }
     }
 }
