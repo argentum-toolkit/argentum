@@ -1,6 +1,5 @@
 use std::sync::Arc;
 
-use crate::generator::AuthCookieNameResolver;
 use crate::template::Renderer;
 use argentum_openapi_infrastructure::data_type::{Operation, SpecificationRoot};
 
@@ -17,18 +16,11 @@ struct Data {
 
 pub(crate) struct DiGenerator {
     renderer: Arc<Renderer>,
-    auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
 }
 
 impl DiGenerator {
-    pub fn new(
-        renderer: Arc<Renderer>,
-        auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
-    ) -> Self {
-        Self {
-            renderer,
-            auth_cookie_name_resolver,
-        }
+    pub fn new(renderer: Arc<Renderer>) -> Self {
+        Self { renderer }
     }
 
     pub fn generate(
@@ -39,12 +31,9 @@ impl DiGenerator {
     ) -> Result<(), String> {
         let operations = spec.operations();
 
-        let mut bearer_auth_enabled = false;
-
-        for operation in &operations {
-            self.auth_cookie_name_resolver.resolve(operation, spec)?;
-            bearer_auth_enabled |= operation.security.is_some();
-        }
+        let bearer_auth_enabled = operations
+            .iter()
+            .any(|operation| operation.security.is_some());
 
         let data = Data {
             operations,

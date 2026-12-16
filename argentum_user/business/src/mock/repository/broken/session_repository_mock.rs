@@ -42,7 +42,13 @@ impl SessionRepositoryTrait for SessionRepositoryMockWithBrokenSave {
 
         for s in guard.values() {
             if s.token == token {
-                return Ok(Some(Session::<Self::Id>::new(s.id, s.user_id, &s.token)));
+                return Ok(Some(Session {
+                    id: s.id,
+                    user_id: s.user_id,
+                    created_at: s.created_at,
+                    token: s.token.clone(),
+                    expires_at: s.expires_at,
+                }));
             }
         }
 

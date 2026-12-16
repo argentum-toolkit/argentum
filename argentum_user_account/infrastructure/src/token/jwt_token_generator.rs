@@ -1,5 +1,5 @@
 use argentum_standard_infrastructure::data_type::unique_id::UniqueId;
-use argentum_user_account_business::token::MemberGeneratorTrait;
+use argentum_user_account_business::token::{GuestGeneratorTrait, MemberGeneratorTrait};
 use jiff::{Span, Timestamp};
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use serde::Serialize;
@@ -33,12 +33,8 @@ impl JwtTokenGenerator {
             ttl,
         })
     }
-}
 
-impl MemberGeneratorTrait for JwtTokenGenerator {
-    type Id = UniqueId;
-
-    fn generate(&self, user_id: Self::Id) -> String {
+    fn generate_for(&self, user_id: UniqueId) -> String {
         let expiration = Timestamp::now()
             .checked_add(Span::new().seconds(self.ttl))
             .expect("JWT expiration timestamp is out of range")
@@ -60,19 +56,43 @@ impl MemberGeneratorTrait for JwtTokenGenerator {
     }
 }
 
+impl MemberGeneratorTrait for JwtTokenGenerator {
+    type Id = UniqueId;
+
+    fn generate(&self, user_id: Self::Id) -> String {
+        self.generate_for(user_id)
+    }
+}
+
+impl GuestGeneratorTrait for JwtTokenGenerator {
+    type Id = UniqueId;
+
+    fn generate(&self, user_id: Self::Id) -> String {
+        self.generate_for(user_id)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::JwtTokenGenerator;
     use argentum_standard_infrastructure::data_type::unique_id::UniqueId;
-    use argentum_user_account_business::token::MemberGeneratorTrait;
+    use argentum_user_account_business::token::{GuestGeneratorTrait, MemberGeneratorTrait};
     use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode};
     use serde::Deserialize;
+
+    const SECRET: &str = "a sufficiently long test secret of 32 bytes";
 
     #[derive(Deserialize)]
     struct TestClaims {
         sub: String,
         exp: usize,
         jti: String,
+    }
+
+    fn validation_without_exp() -> Validation {
+        let mut validation = Validation::new(Algorithm::HS256);
+        validation.validate_exp = false;
+        validation
     }
 
     #[test]
@@ -85,19 +105,16 @@ mod tests {
 
     #[test]
     fn generates_hs256_jwt_with_expiration() {
-        let secret = "a sufficiently long test secret of 32 bytes";
-        let generator = JwtTokenGenerator::try_new(secret, 60).expect("test key is strong enough");
+        let generator = JwtTokenGenerator::try_new(SECRET, 60).expect("test key is strong enough");
         let user_id = UniqueId::new();
-        let jwt = generator.generate(user_id);
-        let second_jwt = generator.generate(user_id);
+        let jwt = MemberGeneratorTrait::generate(&generator, user_id);
+        let second_jwt = MemberGeneratorTrait::generate(&generator, user_id);
         assert_ne!(jwt, second_jwt);
-        let mut validation = Validation::new(Algorithm::HS256);
-        validation.validate_exp = false;
 
         let decoded = decode::<TestClaims>(
             &jwt,
-            &DecodingKey::from_secret(secret.as_bytes()),
-            &validation,
+            &DecodingKey::from_secret(SECRET.as_bytes()),
+            &validation_without_exp(),
         )
         .expect("JWT should have a valid signature");
 
@@ -105,5 +122,35 @@ mod tests {
         assert_eq!(decoded.claims.sub, user_id.to_string());
         assert!(decoded.claims.exp > 0);
         assert!(!decoded.claims.jti.is_empty());
+    }
+
+    #[test]
+    fn guest_tokens_are_unique_and_signed_with_guest_secret() {
+        let guest_secret = "guest test secret, at least 32 bytes long";
+        let generator =
+            JwtTokenGenerator::try_new(guest_secret, 60).expect("test key is strong enough");
+        let user_id = UniqueId::new();
+        let token1 = GuestGeneratorTrait::generate(&generator, user_id);
+        let token2 = GuestGeneratorTrait::generate(&generator, user_id);
+
+        assert_ne!(token1, token2);
+
+        let decoded = decode::<TestClaims>(
+            &token1,
+            &DecodingKey::from_secret(guest_secret.as_bytes()),
+            &validation_without_exp(),
+        )
+        .expect("guest JWT should be signed with the guest secret");
+        assert_eq!(decoded.claims.sub, user_id.to_string());
+        assert!(!decoded.claims.jti.is_empty());
+
+        assert!(
+            decode::<TestClaims>(
+                &token1,
+                &DecodingKey::from_secret(SECRET.as_bytes()),
+                &validation_without_exp(),
+            )
+            .is_err()
+        );
     }
 }

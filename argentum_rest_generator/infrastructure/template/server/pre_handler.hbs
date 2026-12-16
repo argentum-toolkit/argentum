@@ -6,6 +6,9 @@ use crate::dto::request::{{upper_camel operation.operationId}}Request;
 use crate::server::handler::{{upper_camel operation.operationId}}Trait;
 {{/each}}
 use argentum_rest_infrastructure::data_type::error::HttpError;
+{{#if cookieAuthEnabled}}
+use argentum_rest_infrastructure::data_type::Cookie;
+{{/if}}
 
 use argentum_rest_infrastructure::data_type::{HttpResponse, RequestTrait};
 use argentum_rest_infrastructure::service::{
@@ -73,9 +76,13 @@ where
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
         {{#if operation.cookieAuthNames}}
-        let cookie_tokens: Vec<String> = [{{#each operation.cookieAuthNames}}"{{this}}",{{/each}}]
+        let cookies: Vec<Cookie> = [{{#each operation.cookieAuthNames}}"{{this}}",{{/each}}]
             .iter()
-            .filter_map(|name| self.cookie_extractor.extract(request.get_headers(), name))
+            .filter_map(|name| {
+                self.cookie_extractor
+                    .extract(request.get_headers(), name)
+                    .map(|value| Cookie::new(*name, value))
+            })
             .collect();
         {{/if}}
         let req: {{upper_camel operation.operationId}}Request = self
@@ -83,10 +90,8 @@ where
             .transform(request, raw_path_params, raw_query_params)
             .await?;
         {{#if operation.cookieAuthNames}}
-            let user = self.bearer_auth.auth_tokens(&cookie_tokens).await?;
-            let r = self.{{snake operation.operationId}}
-                .handle(req, user)
-                .await?;
+            let user = self.bearer_auth.auth_tokens(&cookies).await?;
+            let r = self.{{snake operation.operationId}}.handle(req, user).await?;
         {{else}}
             {{#if operation.security}}
                 let user = self.bearer_auth.auth(&req.params.headers).await?;

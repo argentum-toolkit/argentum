@@ -3,6 +3,7 @@ use crate::dto::request::MemberSendsMessageRequest;
 
 use crate::server::handler::GuestSendsMessageTrait;
 use crate::server::handler::MemberSendsMessageTrait;
+use argentum_rest_infrastructure::data_type::Cookie;
 use argentum_rest_infrastructure::data_type::error::HttpError;
 
 use argentum_rest_infrastructure::data_type::{HttpResponse, RequestTrait};
@@ -65,15 +66,19 @@ where
         raw_path_params: HashMap<&str, &str>,
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
-        let cookie_tokens: Vec<String> = ["ag_member_session_token"]
+        let cookies: Vec<Cookie> = ["ag_member_session_token"]
             .iter()
-            .filter_map(|name| self.cookie_extractor.extract(request.get_headers(), name))
+            .filter_map(|name| {
+                self.cookie_extractor
+                    .extract(request.get_headers(), name)
+                    .map(|value| Cookie::new(*name, value))
+            })
             .collect();
         let req: MemberSendsMessageRequest = self
             .request_transformer
             .transform(request, raw_path_params, raw_query_params)
             .await?;
-        let user = self.bearer_auth.auth_tokens(&cookie_tokens).await?;
+        let user = self.bearer_auth.auth_tokens(&cookies).await?;
         let r = self.member_sends_message.handle(req, user).await?;
 
         let response = r.to_response();

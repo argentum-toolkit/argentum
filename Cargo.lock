@@ -504,6 +504,7 @@ dependencies = [
  "http-body-util",
  "hyper",
  "hyper-util",
+ "jiff",
  "pin-project-lite",
  "serde",
  "serde_json",

@@ -6,7 +6,8 @@ use argentum_user_account_business::use_case::member_logins_with_password::Membe
 use argentum_user_account_business::use_case::member_registers_with_password::MemberRegistersWithPasswordUc;
 use argentum_user_business::data_type::builder::NameBuilder;
 use argentum_user_business::entity::user::Guest;
-use argentum_user_business::use_case::member_authenticates_with_token::MemberAuthenticatesWithTokenUc;
+use argentum_user_business::service::TokenKind;
+use argentum_user_business::use_case::user_authenticates_with_token::UserAuthenticatesWithTokenUc;
 use std::sync::Arc;
 
 pub struct App<I, L>
@@ -18,7 +19,7 @@ where
     guest_registers_uc: Arc<GuestRegistersUc<I>>,
     member_logins_with_pw: Arc<MemberLoginsWithPasswordUc<I, L>>,
     member_registers_with_pw: Arc<MemberRegistersWithPasswordUc<I>>,
-    user_authenticates_with_token: Arc<MemberAuthenticatesWithTokenUc<I>>,
+    user_authenticates_with_token: Arc<UserAuthenticatesWithTokenUc<I>>,
     logger: Arc<L>,
 }
 
@@ -32,7 +33,7 @@ where
         guest_registers_uc: Arc<GuestRegistersUc<I>>,
         member_logins_with_pw: Arc<MemberLoginsWithPasswordUc<I, L>>,
         member_registers_with_pw: Arc<MemberRegistersWithPasswordUc<I>>,
-        user_authenticates_with_token: Arc<MemberAuthenticatesWithTokenUc<I>>,
+        user_authenticates_with_token: Arc<UserAuthenticatesWithTokenUc<I>>,
         logger: Arc<L>,
     ) -> Self {
         Self {
@@ -63,7 +64,7 @@ where
 
         let anon_auth_result = self
             .user_authenticates_with_token
-            .execute(&anon_session.token)
+            .execute(TokenKind::Guest, &anon_session.token)
             .await;
 
         match anon_auth_result {
@@ -120,7 +121,7 @@ where
 
         let aut_result = self
             .user_authenticates_with_token
-            .execute(&login.token)
+            .execute(TokenKind::Member, &login.token)
             .await;
 
         match aut_result {

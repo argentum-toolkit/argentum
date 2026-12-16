@@ -46,7 +46,13 @@ where
 
         for s in guard.values() {
             if s.token == token {
-                return Ok(Some(Session::new(s.id, s.user_id, &s.token)));
+                return Ok(Some(Session {
+                    id: s.id,
+                    user_id: s.user_id,
+                    created_at: s.created_at,
+                    token: s.token.clone(),
+                    expires_at: s.expires_at,
+                }));
             }
         }
 
@@ -55,7 +61,13 @@ where
 
     async fn save(&self, session: &Session<Self::Id>) -> Result<(), SessionRepositoryError> {
         // TODO: check if key exists
-        let s = Session::<Self::Id>::new(session.id, session.user_id, &session.token);
+        let s = Session {
+            id: session.id,
+            user_id: session.user_id,
+            created_at: session.created_at,
+            token: session.token.clone(),
+            expires_at: session.expires_at,
+        };
 
         match self
             .sessions

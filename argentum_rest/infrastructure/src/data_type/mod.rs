@@ -1,3 +1,4 @@
+mod cookie;
 mod deserializable_schema_raw;
 pub mod error;
 mod http_request;
@@ -10,6 +11,7 @@ pub use http_response::EmptyBody;
 use hyper::body::Incoming as IncomingBody;
 use hyper::{Error, HeaderMap, Method, http};
 
+pub use cookie::Cookie;
 pub use deserializable_schema_raw::DeserializableSchemaRaw;
 pub use http_response::HttpResponse;
 pub use http_response::SerializableBody;

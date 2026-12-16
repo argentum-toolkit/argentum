@@ -33,6 +33,7 @@ where
             {{#if bearerAuthEnabled}}
             bearer_auth,
             {{/if}}
+
             {{#each operations as |operation|}}
             {{snake operation.operationId}}_handler,
             {{/each}}

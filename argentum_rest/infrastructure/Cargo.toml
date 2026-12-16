@@ -28,7 +28,7 @@ pin-project-lite = "0.2.*"
 serde = { version = "1.*", features = ["derive"] }
 serde_json = "1.*"
 serde_valid = "2.*"
-tokio = { version = "1.*", features = ["macros"] }
+tokio = { version = "1.*", features = ["macros", "rt"] }
 tokio-rustls = { version = "0.26.*", optional = true }
 thiserror = "2.*"
 
@@ -38,6 +38,7 @@ argentum_standard_business = { path = "../../argentum_standard/business", versio
 argentum_standard_infrastructure = { path = "../../argentum_standard/infrastructure", version = ">=0.4.0-dev,<0.5.0" }
 
 argentum_user_business = { path = "../../argentum_user/business", version = ">=0.4.0-dev,<0.5.0" }
+jiff = "1.*"
 
 # openidconnect = { version = "4.*", features = ["reqwest"] }
 # reqwest = { version = "0.12.*", features = ["json"] }

@@ -213,10 +213,7 @@ where
     ));
     let router_generator = Arc::new(RouterGenerator::new(renderer.clone(), regex_factory));
     let server_generator = Arc::new(ServerGenerator::new(renderer.clone()));
-    let di_generator = Arc::new(DiGenerator::new(
-        renderer.clone(),
-        auth_cookie_name_resolver.clone(),
-    ));
+    let di_generator = Arc::new(DiGenerator::new(renderer.clone()));
     let lib_generator = Arc::new(LibGenerator::new(renderer.clone()));
     let cargo_toml_generator = Arc::new(CargoTomlGenerator::new(renderer.clone()));
     let readme_adoc_generator = Arc::new(ReadmeAdocGenerator::new(renderer.clone()));

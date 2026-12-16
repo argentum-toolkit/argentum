@@ -14,9 +14,8 @@ use argentum_user_account_business::use_case::guest_registers::GuestRegistersUc;
 use argentum_user_account_business::use_case::member_logins_with_password::MemberLoginsWithPasswordUc;
 use argentum_user_account_business::use_case::member_registers_with_password::MemberRegistersWithPasswordUc;
 use argentum_user_business::di::{user_business_provide, user_business_provide_mock};
-use argentum_user_business::mock::service::MemberAuthenticatorMock;
-use argentum_user_business::service::MemberAuthenticatorTrait;
-use argentum_user_business::use_case::member_authenticates_with_token::MemberAuthenticatesWithTokenUc;
+
+use argentum_user_business::use_case::user_authenticates_with_token::UserAuthenticatesWithTokenUc;
 use std::sync::Arc;
 
 use crate::app::App;
@@ -58,10 +57,6 @@ pub fn di_factory() -> Result<Di<DefaultLogger<PrettyWriter>>, DiError> {
     captcha_business_provide_mock(&mut container);
     captcha_business_provide::<DefaultLogger<PrettyWriter>>(&mut container, false);
 
-    container.provide_factory::<dyn MemberAuthenticatorTrait<Id = UIntId>, _>(|_c| {
-        Ok(Arc::new(MemberAuthenticatorMock::new()))
-    });
-
     register_logger(&mut container);
     register_id_factory(&mut container);
     register_notifier(&mut container);
@@ -77,8 +72,8 @@ pub fn di_factory() -> Result<Di<DefaultLogger<PrettyWriter>>, DiError> {
         .resolve::<MemberLoginsWithPasswordUc<UIntId, DefaultLogger<PrettyWriter>>>()
         .unwrap();
 
-    let member_authenticates_with_token: Arc<MemberAuthenticatesWithTokenUc<_>> = container
-        .resolve::<MemberAuthenticatesWithTokenUc<UIntId>>()
+    let user_authenticates_with_token: Arc<UserAuthenticatesWithTokenUc<_>> = container
+        .resolve::<UserAuthenticatesWithTokenUc<UIntId>>()
         .unwrap();
 
     let id_factory: Arc<_> = container.resolve::<dyn IdFactory<Id = UIntId>>().unwrap();
@@ -89,7 +84,7 @@ pub fn di_factory() -> Result<Di<DefaultLogger<PrettyWriter>>, DiError> {
         guest_registers_uc,
         member_logins_with_pw,
         member_registers_with_pw,
-        member_authenticates_with_token,
+        user_authenticates_with_token,
         logger,
     );
 

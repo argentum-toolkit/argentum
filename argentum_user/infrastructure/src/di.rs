@@ -4,8 +4,7 @@ use crate::db::repository::GuestRepository;
 use crate::db::repository::MemberRepository;
 use crate::db::repository::SessionRepository;
 use crate::rest::handler::GetUserHandler;
-use crate::service::MemberAuthenticator;
-use crate::service::TokenRouter;
+use crate::service::TokenVerifier;
 use argentum_db_infrastructure::slqx_postgres::SqlxPostgresAdapter;
 use argentum_log_business::LoggerTrait;
 use argentum_standard_business::{
@@ -18,10 +17,7 @@ use argentum_user_business::repository::{
     session_repository::SessionRepositoryTrait,
     user_repository::{GuestUserRepositoryTrait, MemberRepositoryTrait},
 };
-use argentum_user_business::{
-    service::{MemberAuthenticatorTrait, TokenRouterTrait},
-    use_case::GetUserUc,
-};
+use argentum_user_business::{service::TokenVerifierTrait, use_case::GetUserUc};
 
 use argentum_user_rest::server::handler::GetUserTrait;
 use argentum_user_rest::user_rest_provide;
@@ -32,6 +28,8 @@ pub async fn user_infrastructure_provide<I, L>(
     container: &mut Container,
     connection_url: impl Into<String>,
     max_db_connections: u32,
+    guest_jwt_token_secret: impl Into<String>,
+    member_jwt_token_secret: impl Into<String>,
 ) -> Result<(), DiError>
 where
     I: Id + 'static,
@@ -40,6 +38,10 @@ where
     user_rest_provide::<I>(container, "/api/v1");
 
     let connection_url = connection_url.into();
+    let token_verifier = Arc::new(TokenVerifier::new(
+        guest_jwt_token_secret.into(),
+        member_jwt_token_secret.into(),
+    ));
     let pool = PgPoolOptions::new()
         .max_connections(max_db_connections)
         .min_connections(2)
@@ -80,17 +82,7 @@ where
         Ok(Arc::new(SessionRepository::new(adapter)))
     });
 
-    container.provide_factory::<dyn TokenRouterTrait, _>(|_c| Ok(Arc::new(TokenRouter::new())));
-
-    container.provide_factory::<dyn MemberAuthenticatorTrait<Id = UniqueId>, _>(|c| {
-        let member_repository = c.resolve::<dyn MemberRepositoryTrait<Id = UniqueId>>()?;
-        let session_repository = c.resolve::<dyn SessionRepositoryTrait<Id = UniqueId>>()?;
-
-        Ok(Arc::new(MemberAuthenticator::new(
-            member_repository,
-            session_repository,
-        )))
-    });
+    container.provide_factory::<dyn TokenVerifierTrait, _>(move |_c| Ok(token_verifier.clone()));
 
     container.provide_factory::<dyn GetUserTrait<Id = UniqueId>, _>(|c| {
         let get_user_uc = c.resolve::<GetUserUc<UniqueId>>()?;

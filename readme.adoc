@@ -147,7 +147,6 @@ cargo install dioxus-cli
 == TODO
 
 === V0.4
-
 * OIDC
 ** Add support of refresh token
 ** revoke sesion after password reset

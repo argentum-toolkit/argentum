@@ -5,7 +5,7 @@ use crate::service::{
 };
 use argentum_log_business::LoggerTrait;
 use argentum_standard_business::{data_type::id::Id, di_container::Container};
-use argentum_user_business::use_case::member_authenticates_with_token::MemberAuthenticatesWithTokenUc;
+use argentum_user_business::use_case::user_authenticates_with_token::UserAuthenticatesWithTokenUc;
 use std::sync::Arc;
 
 pub fn rest_infrastructure_provide<I, L>(container: &mut Container)
@@ -76,7 +76,7 @@ where
     });
 
     container.provide_factory::<BearerAuthenticator<I>, _>(|c| {
-        let user_authenticates_with_token_uc = c.resolve::<MemberAuthenticatesWithTokenUc<I>>()?;
+        let user_authenticates_with_token_uc = c.resolve::<UserAuthenticatesWithTokenUc<I>>()?;
 
         Ok(Arc::new(BearerAuthenticator::new(
             user_authenticates_with_token_uc,

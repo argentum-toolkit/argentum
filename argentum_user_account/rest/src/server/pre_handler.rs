@@ -15,6 +15,7 @@ use crate::server::handler::MemberDeletesAccountTrait;
 use crate::server::handler::MemberLoginsWithPasswordTrait;
 use crate::server::handler::MemberRegistersWithPasswordTrait;
 use crate::server::handler::MemberVerifiesEmailTrait;
+use argentum_rest_infrastructure::data_type::Cookie;
 use argentum_rest_infrastructure::data_type::error::HttpError;
 
 use argentum_rest_infrastructure::data_type::{HttpResponse, RequestTrait};
@@ -95,15 +96,19 @@ where
         raw_path_params: HashMap<&str, &str>,
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
-        let cookie_tokens: Vec<String> = ["ag_guest_session_token"]
+        let cookies: Vec<Cookie> = ["ag_guest_session_token"]
             .iter()
-            .filter_map(|name| self.cookie_extractor.extract(request.get_headers(), name))
+            .filter_map(|name| {
+                self.cookie_extractor
+                    .extract(request.get_headers(), name)
+                    .map(|value| Cookie::new(*name, value))
+            })
             .collect();
         let req: GuestRequestsRestoreTokenRequest = self
             .request_transformer
             .transform(request, raw_path_params, raw_query_params)
             .await?;
-        let user = self.bearer_auth.auth_tokens(&cookie_tokens).await?;
+        let user = self.bearer_auth.auth_tokens(&cookies).await?;
         let r = self.guest_requests_restore_token.handle(req, user).await?;
 
         let response = r.to_response();
@@ -116,15 +121,19 @@ where
         raw_path_params: HashMap<&str, &str>,
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
-        let cookie_tokens: Vec<String> = ["ag_guest_session_token"]
+        let cookies: Vec<Cookie> = ["ag_guest_session_token"]
             .iter()
-            .filter_map(|name| self.cookie_extractor.extract(request.get_headers(), name))
+            .filter_map(|name| {
+                self.cookie_extractor
+                    .extract(request.get_headers(), name)
+                    .map(|value| Cookie::new(*name, value))
+            })
             .collect();
         let req: GuestWithTokenChangesPasswordRequest = self
             .request_transformer
             .transform(request, raw_path_params, raw_query_params)
             .await?;
-        let user = self.bearer_auth.auth_tokens(&cookie_tokens).await?;
+        let user = self.bearer_auth.auth_tokens(&cookies).await?;
         let r = self
             .guest_with_token_changes_password
             .handle(req, user)
@@ -156,15 +165,19 @@ where
         raw_path_params: HashMap<&str, &str>,
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
-        let cookie_tokens: Vec<String> = ["ag_member_session_token"]
+        let cookies: Vec<Cookie> = ["ag_member_session_token"]
             .iter()
-            .filter_map(|name| self.cookie_extractor.extract(request.get_headers(), name))
+            .filter_map(|name| {
+                self.cookie_extractor
+                    .extract(request.get_headers(), name)
+                    .map(|value| Cookie::new(*name, value))
+            })
             .collect();
         let req: MemberDeletesAccountRequest = self
             .request_transformer
             .transform(request, raw_path_params, raw_query_params)
             .await?;
-        let user = self.bearer_auth.auth_tokens(&cookie_tokens).await?;
+        let user = self.bearer_auth.auth_tokens(&cookies).await?;
         let r = self.member_deletes_account.handle(req, user).await?;
 
         let response = r.to_response();
@@ -177,15 +190,19 @@ where
         raw_path_params: HashMap<&str, &str>,
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
-        let cookie_tokens: Vec<String> = ["ag_guest_session_token"]
+        let cookies: Vec<Cookie> = ["ag_guest_session_token"]
             .iter()
-            .filter_map(|name| self.cookie_extractor.extract(request.get_headers(), name))
+            .filter_map(|name| {
+                self.cookie_extractor
+                    .extract(request.get_headers(), name)
+                    .map(|value| Cookie::new(*name, value))
+            })
             .collect();
         let req: MemberLoginsWithPasswordRequest = self
             .request_transformer
             .transform(request, raw_path_params, raw_query_params)
             .await?;
-        let user = self.bearer_auth.auth_tokens(&cookie_tokens).await?;
+        let user = self.bearer_auth.auth_tokens(&cookies).await?;
         let r = self.member_logins_with_password.handle(req, user).await?;
 
         let response = r.to_response();
@@ -198,15 +215,19 @@ where
         raw_path_params: HashMap<&str, &str>,
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
-        let cookie_tokens: Vec<String> = ["ag_guest_session_token"]
+        let cookies: Vec<Cookie> = ["ag_guest_session_token"]
             .iter()
-            .filter_map(|name| self.cookie_extractor.extract(request.get_headers(), name))
+            .filter_map(|name| {
+                self.cookie_extractor
+                    .extract(request.get_headers(), name)
+                    .map(|value| Cookie::new(*name, value))
+            })
             .collect();
         let req: MemberRegistersWithPasswordRequest = self
             .request_transformer
             .transform(request, raw_path_params, raw_query_params)
             .await?;
-        let user = self.bearer_auth.auth_tokens(&cookie_tokens).await?;
+        let user = self.bearer_auth.auth_tokens(&cookies).await?;
         let r = self
             .member_registers_with_password
             .handle(req, user)
@@ -222,15 +243,19 @@ where
         raw_path_params: HashMap<&str, &str>,
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
-        let cookie_tokens: Vec<String> = ["ag_guest_session_token"]
+        let cookies: Vec<Cookie> = ["ag_guest_session_token"]
             .iter()
-            .filter_map(|name| self.cookie_extractor.extract(request.get_headers(), name))
+            .filter_map(|name| {
+                self.cookie_extractor
+                    .extract(request.get_headers(), name)
+                    .map(|value| Cookie::new(*name, value))
+            })
             .collect();
         let req: MemberVerifiesEmailRequest = self
             .request_transformer
             .transform(request, raw_path_params, raw_query_params)
             .await?;
-        let user = self.bearer_auth.auth_tokens(&cookie_tokens).await?;
+        let user = self.bearer_auth.auth_tokens(&cookies).await?;
         let r = self.member_verifies_email.handle(req, user).await?;
 
         let response = r.to_response();

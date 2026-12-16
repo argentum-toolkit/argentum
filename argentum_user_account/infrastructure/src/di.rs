@@ -14,7 +14,7 @@ use crate::rest::transformer::{
     DtoToGuestRequestsRestoreTokenParams, DtoToGuestWithTokenChangesPasswordParams,
     DtoToMemberLoginsWithPasswordParams, DtoToMemberRegistersWithPasswordParams,
 };
-use crate::token::{JwtTokenGenerator, StringTokenGenerator};
+use crate::token::JwtTokenGenerator;
 
 use argentum_db_infrastructure::slqx_postgres::SqlxPostgresAdapter;
 use argentum_encryption_business::password::Encryptor;
@@ -63,6 +63,8 @@ pub async fn user_account_infrastructure_provider<I, L>(
     max_db_connections: u32,
     member_jwt_token_secret: impl Into<String>,
     member_jwt_token_ttl: i64,
+    guest_jwt_token_secret: impl Into<String>,
+    guest_jwt_token_ttl: i64,
 ) -> Result<(), DiError>
 where
     I: Id + 'static,
@@ -75,6 +77,11 @@ where
     let member_token_generator = Arc::new(JwtTokenGenerator::try_new(
         &member_jwt_token_secret,
         member_jwt_token_ttl,
+    )?);
+    let guest_jwt_token_secret = guest_jwt_token_secret.into();
+    let guest_token_generator = Arc::new(JwtTokenGenerator::try_new(
+        &guest_jwt_token_secret,
+        guest_jwt_token_ttl,
     )?);
     let pool = PgPoolOptions::new()
         .max_connections(max_db_connections)
@@ -109,8 +116,8 @@ where
         Ok(Arc::new(EmailConfirmationTokenRepository::new(adapter)))
     });
 
-    container.provide_factory::<dyn GuestGeneratorTrait<Id = UniqueId>, _>(|_c| {
-        Ok(Arc::new(StringTokenGenerator::new()))
+    container.provide_factory::<dyn GuestGeneratorTrait<Id = UniqueId>, _>(move |_c| {
+        Ok(guest_token_generator.clone())
     });
 
     container.provide_factory::<dyn MemberGeneratorTrait<Id = UniqueId>, _>(move |_c| {

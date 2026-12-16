@@ -12,6 +12,7 @@ use argentum_user_account_rest::server::handler::GuestRegistersTrait;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use jiff::Timestamp;
 
 pub struct GuestRegistersHandler {
     uc: Arc<GuestRegistersUc<UniqueId>>,
@@ -38,6 +39,7 @@ impl GuestRegistersTrait for GuestRegistersHandler {
 
         match result {
             Ok((guest, session)) => {
+                let max_age = (session.expires_at - Timestamp::now()).as_secs();
                 let schema = GuestRegistrationResult::new(guest.id.into());
                 let mut response =
                     GuestRegisteredSuccessfullyResponse::new_application_json(schema);
@@ -46,7 +48,7 @@ impl GuestRegistersTrait for GuestRegistersHandler {
                         response.headers_mut(),
                         "ag_guest_session_token",
                         &session.token,
-                        30 * 24 * 60 * 60,
+                        max_age,
                     )
                     .map_err(|e| {
                         HttpError::InternalServerError(InternalServerError::new(Arc::new(e)))

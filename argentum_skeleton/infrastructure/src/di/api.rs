@@ -57,6 +57,10 @@ fn default_smtp_tls_mode() -> String {
     "starttls".to_string()
 }
 
+fn default_guest_jwt_token_ttl_seconds() -> i64 {
+    91 * 24 * 60 * 60
+}
+
 fn default_email_from() -> String {
     "Argentum <noreply@argentum-toolkit.com>".to_string()
 }
@@ -88,6 +92,9 @@ struct Env {
     #[serde(default = "default_email_from")]
     pub ag_email_from: String,
     pub ag_user_account_member_jwt_secret: String,
+    pub ag_user_account_guest_jwt_secret: String,
+    #[serde(default = "default_guest_jwt_token_ttl_seconds")]
+    pub ag_user_account_guest_jwt_token_ttl_seconds: i64,
     pub ag_user_agent: String,
     pub ag_product_name: String,
     pub ag_email_confirmation_front_url: String,
@@ -188,14 +195,20 @@ where
 
     oidc_business_provide::<UniqueId, L>(container);
 
-    user_infrastructure_provide::<UniqueId, L>(container, env.ag_user_database_url.clone(), 10)
-        .await
-        .map_err(|e| {
-            DiError::with_context(
-                "Failed to initialize the user PostgreSQL database (AG_USER_DATABASE_URL)",
-                e,
-            )
-        })?;
+    user_infrastructure_provide::<UniqueId, L>(
+        container,
+        env.ag_user_database_url.clone(),
+        10,
+        &env.ag_user_account_guest_jwt_secret,
+        &env.ag_user_account_member_jwt_secret,
+    )
+    .await
+    .map_err(|e| {
+        DiError::with_context(
+            "Failed to initialize the user PostgreSQL database (AG_USER_DATABASE_URL)",
+            e,
+        )
+    })?;
 
     contact_us_business_provide::<UniqueId, L>(container);
 
@@ -226,6 +239,8 @@ where
         10,
         &env.ag_user_account_member_jwt_secret,
         member_session_ttl_seconds,
+        &env.ag_user_account_guest_jwt_secret,
+        env.ag_user_account_guest_jwt_token_ttl_seconds,
     )
     .await
     .map_err(|e| {
