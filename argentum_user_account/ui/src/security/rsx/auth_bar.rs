@@ -7,12 +7,10 @@ use crate::rsx::AuthBarProps;
 use crate::security::rsx::AuthMenu;
 use argentum_rest_infrastructure::data_type::HttpParams;
 use argentum_rest_infrastructure::data_type::HttpRequest;
-use argentum_rest_infrastructure::data_type::{
-    EmptyHeaderParams, EmptyQueryParams, EmptyRequestBody,
-};
+use argentum_rest_infrastructure::data_type::{EmptyQueryParams, EmptyRequestBody};
 use argentum_user_rest::client::Client;
 use argentum_user_rest::dto::operation_response_enum::GetUserOperationResponseEnum;
-use argentum_user_rest::dto::params::GetUserParams;
+use argentum_user_rest::dto::params::{GetUserCookie, GetUserHeaderParams, GetUserParams};
 use argentum_user_rest::dto::path_params::GetUserPathParams;
 use argentum_user_rest::dto::request::GetUserRequest;
 use argentum_user_rest::dto::response::GetUserOkResponse;
@@ -50,7 +48,11 @@ pub fn AuthBar<R: Routable + std::cmp::PartialEq>(props: AuthBarProps<R>) -> Ele
                 GetUserParams::new(
                     GetUserPathParams::new(user),
                     EmptyQueryParams {},
-                    EmptyHeaderParams {},
+                    GetUserHeaderParams {
+                        cookie: GetUserCookie {
+                            ag_member_session_token: None,
+                        },
+                    },
                 ),
             );
 

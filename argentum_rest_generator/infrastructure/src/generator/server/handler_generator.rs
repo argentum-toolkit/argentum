@@ -1,4 +1,4 @@
-use crate::generator::AuthCookieNameResolver;
+use crate::generator::{AuthCookieNameResolver, is_optional_cookie_auth};
 use crate::template::Renderer;
 use argentum_openapi_infrastructure::data_type::{Operation, SpecificationRoot};
 use convert_case::{Case, Casing};
@@ -20,6 +20,7 @@ const ITEM_TEMPLATE: &str = "server/handler.item";
 struct ItemData {
     operation: Operation,
     cookie_auth_names: Vec<String>,
+    requires_user: bool,
 }
 
 impl HandlerGenerator {
@@ -44,9 +45,11 @@ impl HandlerGenerator {
             operation.operation_id.to_case(Case::Snake)
         );
 
+        let requires_user = operation.security.is_some() && !is_optional_cookie_auth(operation);
         let data = ItemData {
             operation: operation.clone(),
             cookie_auth_names: self.auth_cookie_name_resolver.resolve(operation, spec)?,
+            requires_user,
         };
 
         self.renderer

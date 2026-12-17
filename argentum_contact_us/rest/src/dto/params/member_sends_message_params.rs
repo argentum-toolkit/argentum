@@ -1,16 +1,18 @@
 use crate::dto::path_params::MemberSendsMessagePathParams;
-use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+use argentum_rest_infrastructure::data_type::HttpHeaderParams;
 use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
+use serde::Deserialize;
+use serde_valid::Validate;
 
 //TODO: query params generator
 pub struct MemberSendsMessageParams {
-    pub headers: EmptyHeaderParams,
+    pub headers: MemberSendsMessageHeaderParams,
     pub path: MemberSendsMessagePathParams,
     pub query: EmptyQueryParams,
 }
 
 impl HttpParams for MemberSendsMessageParams {
-    type Headers = EmptyHeaderParams;
+    type Headers = MemberSendsMessageHeaderParams;
     type Path = MemberSendsMessagePathParams;
     type Query = EmptyQueryParams;
 
@@ -33,4 +35,18 @@ impl HttpParams for MemberSendsMessageParams {
     fn headers(&self) -> &Self::Headers {
         &self.headers
     }
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct MemberSendsMessageHeaderParams {
+    pub cookie: MemberSendsMessageCookie,
+}
+
+impl HttpHeaderParams for MemberSendsMessageHeaderParams {
+    const COOKIE_NAMES: &'static [&'static str] = &["ag_member_session_token"];
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct MemberSendsMessageCookie {
+    pub ag_member_session_token: Option<String>,
 }

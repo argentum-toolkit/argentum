@@ -1,16 +1,18 @@
 use crate::dto::path_params::MemberVerifiesEmailPathParams;
-use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+use argentum_rest_infrastructure::data_type::HttpHeaderParams;
 use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
+use serde::Deserialize;
+use serde_valid::Validate;
 
 //TODO: query params generator
 pub struct MemberVerifiesEmailParams {
-    pub headers: EmptyHeaderParams,
+    pub headers: MemberVerifiesEmailHeaderParams,
     pub path: MemberVerifiesEmailPathParams,
     pub query: EmptyQueryParams,
 }
 
 impl HttpParams for MemberVerifiesEmailParams {
-    type Headers = EmptyHeaderParams;
+    type Headers = MemberVerifiesEmailHeaderParams;
     type Path = MemberVerifiesEmailPathParams;
     type Query = EmptyQueryParams;
 
@@ -33,4 +35,18 @@ impl HttpParams for MemberVerifiesEmailParams {
     fn headers(&self) -> &Self::Headers {
         &self.headers
     }
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct MemberVerifiesEmailHeaderParams {
+    pub cookie: MemberVerifiesEmailCookie,
+}
+
+impl HttpHeaderParams for MemberVerifiesEmailHeaderParams {
+    const COOKIE_NAMES: &'static [&'static str] = &["ag_guest_session_token"];
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct MemberVerifiesEmailCookie {
+    pub ag_guest_session_token: Option<String>,
 }

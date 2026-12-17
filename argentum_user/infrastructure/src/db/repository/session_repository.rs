@@ -100,4 +100,17 @@ where
             Err(e) => Err(SessionRepositoryError::Delete(Some(Arc::new(e)))),
         }
     }
+
+    async fn delete_by_token(&self, token: &str) -> Result<(), SessionRepositoryError> {
+        let sql = format!("DELETE FROM {TABLE_NAME} WHERE token = $1");
+
+        let query = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(token);
+
+        let result = self.adapter.exec(query).await;
+
+        match result {
+            Ok(_) => Ok(()),
+            Err(e) => Err(SessionRepositoryError::Delete(Some(Arc::new(e)))),
+        }
+    }
 }

@@ -59,14 +59,7 @@ impl Client {
             let request = request.fetch_credentials_include();
             let res = request
                 .header("Accept", "application/json")
-                {{#if operation.security}}
-                    {{#unless operation.cookieAuth}}
-                .header(
-                    "authorization",
-                    format!("Bearer {}", req.params.headers.authorization),
-                )
-                    {{/unless}}
-                {{/if}}
+
                 {{#if operation.needBody}}
                 .body(body)
                 {{/if}}

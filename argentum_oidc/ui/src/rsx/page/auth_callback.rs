@@ -18,13 +18,13 @@ pub fn AuthCallback(provider: String, code: String, state: String) -> Element {
         use argentum_oidc_rest::{
             client::Client,
             dto::{
-                params::ExchangeCodeParams, path_params::ExchangeCodePathParams,
-                request::ExchangeCodeRequest, schema::ExchangeCodeSchema,
+                params::{ExchangeCodeCookie, ExchangeCodeHeaderParams, ExchangeCodeParams},
+                path_params::ExchangeCodePathParams,
+                request::ExchangeCodeRequest,
+                schema::ExchangeCodeSchema,
             },
         };
-        use argentum_rest_infrastructure::data_type::{
-            EmptyHeaderParams, EmptyQueryParams, HttpParams, HttpRequest,
-        };
+        use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams, HttpRequest};
 
         use argentum_oidc_rest::dto::operation_response_enum::ExchangeCodeOperationResponseEnum::Status201;
         use argentum_oidc_rest::dto::operation_response_enum::ExchangeCodeOperationResponseEnum::Status400;
@@ -60,7 +60,11 @@ pub fn AuthCallback(provider: String, code: String, state: String) -> Element {
                     ExchangeCodeParams::new(
                         ExchangeCodePathParams::new(),
                         EmptyQueryParams {},
-                        EmptyHeaderParams {},
+                        ExchangeCodeHeaderParams {
+                            cookie: ExchangeCodeCookie {
+                                ag_guest_session_token: None,
+                            },
+                        },
                     ),
                 );
 

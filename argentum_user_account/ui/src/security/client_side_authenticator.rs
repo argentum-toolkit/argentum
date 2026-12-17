@@ -71,8 +71,10 @@ impl ClientSideAuthenticator {
             EmptyHeaderParams, EmptyQueryParams, EmptyRequestBody, HttpParams, HttpRequest,
         };
         use argentum_user_account_rest::dto::{
-            operation_response_enum::LogoutOperationResponseEnum, params::LogoutParams,
-            path_params::LogoutPathParams, request::LogoutRequest,
+            operation_response_enum::LogoutOperationResponseEnum,
+            params::{LogoutCookie, LogoutHeaderParams, LogoutParams},
+            path_params::LogoutPathParams,
+            request::LogoutRequest,
         };
 
         let req = LogoutRequest::new(
@@ -80,7 +82,12 @@ impl ClientSideAuthenticator {
             LogoutParams::new(
                 LogoutPathParams::new(),
                 EmptyQueryParams {},
-                EmptyHeaderParams {},
+                LogoutHeaderParams {
+                    cookie: LogoutCookie {
+                        ag_member_session_token: None,
+                        ag_guest_session_token: None,
+                    },
+                },
             ),
         );
         match self.client.logout(req).await? {

@@ -86,7 +86,8 @@ impl GuestWithTokenChangesPasswordFormProcessor {
         mut disabled: Signal<bool>,
     ) {
         use crate::client::Client;
-        use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+        use crate::dto::params::GuestWithTokenChangesPasswordCookie;
+        use crate::dto::params::GuestWithTokenChangesPasswordHeaderParams;
         use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams, HttpRequest};
 
         use crate::dto::operation_response_enum::GuestWithTokenChangesPasswordOperationResponseEnum;
@@ -109,7 +110,11 @@ impl GuestWithTokenChangesPasswordFormProcessor {
             GuestWithTokenChangesPasswordParams::new(
                 GuestWithTokenChangesPasswordPathParams::new(),
                 EmptyQueryParams {},
-                EmptyHeaderParams {},
+                GuestWithTokenChangesPasswordHeaderParams {
+                    cookie: GuestWithTokenChangesPasswordCookie {
+                        ag_guest_session_token: None,
+                    },
+                },
             ),
         );
 

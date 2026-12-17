@@ -86,7 +86,8 @@ impl MemberSendsMessageFormProcessor {
         mut disabled: Signal<bool>,
     ) {
         use crate::client::Client;
-        use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+        use crate::dto::params::MemberSendsMessageCookie;
+        use crate::dto::params::MemberSendsMessageHeaderParams;
         use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams, HttpRequest};
 
         use crate::dto::operation_response_enum::MemberSendsMessageOperationResponseEnum;
@@ -107,7 +108,11 @@ impl MemberSendsMessageFormProcessor {
             MemberSendsMessageParams::new(
                 MemberSendsMessagePathParams::new(),
                 EmptyQueryParams {},
-                EmptyHeaderParams {},
+                MemberSendsMessageHeaderParams {
+                    cookie: MemberSendsMessageCookie {
+                        ag_member_session_token: None,
+                    },
+                },
             ),
         );
 

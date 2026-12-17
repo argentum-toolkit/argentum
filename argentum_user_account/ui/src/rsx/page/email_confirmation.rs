@@ -16,15 +16,18 @@ pub fn EmailConfirmation(token: String) -> Element {
 
     #[cfg(feature = "web")]
     {
-        use argentum_rest_infrastructure::data_type::{
-            EmptyHeaderParams, EmptyQueryParams, HttpParams,
-        };
+        use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
         use argentum_standard_ui::{HomePageUrl, LoginUrl, rsx::component::ErrorBlock};
         use argentum_user_account_rest::{
             client::Client,
             dto::{
-                params::MemberVerifiesEmailParams, path_params::MemberVerifiesEmailPathParams,
-                request::MemberVerifiesEmailRequest, schema::EmailVerificationSchema,
+                params::{
+                    MemberVerifiesEmailCookie, MemberVerifiesEmailHeaderParams,
+                    MemberVerifiesEmailParams,
+                },
+                path_params::MemberVerifiesEmailPathParams,
+                request::MemberVerifiesEmailRequest,
+                schema::EmailVerificationSchema,
             },
         };
 
@@ -61,7 +64,11 @@ pub fn EmailConfirmation(token: String) -> Element {
                     MemberVerifiesEmailParams::new(
                         MemberVerifiesEmailPathParams::new(),
                         EmptyQueryParams {},
-                        EmptyHeaderParams {},
+                        MemberVerifiesEmailHeaderParams {
+                            cookie: MemberVerifiesEmailCookie {
+                                ag_guest_session_token: None,
+                            },
+                        },
                     ),
                 );
 

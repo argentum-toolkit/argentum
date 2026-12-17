@@ -245,6 +245,10 @@ paths:
       tags:
         - user-account
       operationId: Logout
+      security:
+        - {}
+        - memberSessionCookie: []
+        - guestSessionCookie: []
       responses:
         "204":
           $ref: "./response.oas.yaml#/components/responses/LoggedOut"

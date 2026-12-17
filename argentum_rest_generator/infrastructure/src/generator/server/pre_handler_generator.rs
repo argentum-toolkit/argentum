@@ -1,4 +1,4 @@
-use crate::generator::AuthCookieNameResolver;
+use crate::generator::{AuthCookieNameResolver, is_optional_cookie_auth};
 use crate::template::Renderer;
 use argentum_openapi_infrastructure::data_type::{Operation, SpecificationRoot};
 use std::sync::Arc;
@@ -12,6 +12,7 @@ struct OperationData {
     #[serde(flatten)]
     operation: Operation,
     cookie_auth_names: Vec<String>,
+    optional_cookie_auth: bool,
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -42,15 +43,19 @@ impl PreHandlerGenerator {
         let operations = spec.operations();
         let mut bearer_auth_enabled = false;
         let mut cookie_auth_enabled = false;
+
         let operations = operations
             .into_iter()
             .map(|operation| {
                 let cookie_auth_names = self.auth_cookie_name_resolver.resolve(&operation, spec)?;
+                let optional_cookie_auth = is_optional_cookie_auth(&operation);
                 bearer_auth_enabled |= operation.security.is_some();
                 cookie_auth_enabled |= !cookie_auth_names.is_empty();
+
                 Ok(OperationData {
                     operation,
                     cookie_auth_names,
+                    optional_cookie_auth,
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;

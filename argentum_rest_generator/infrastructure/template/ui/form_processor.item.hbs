@@ -109,12 +109,11 @@ impl {{upper_camel operation.operationId}}FormProcessor {
         use argentum_rest_infrastructure::data_type::{
             EmptyQueryParams, HttpParams, HttpRequest,
         };
-        {{~#if operation.security }}{{#unless cookieAuth}}
-            use argentum_rest_infrastructure::data_type::AuthHeaderParams;
+        {{#if cookieAuthNames}}
+        use crate::dto::params::{{upper_camel operation.operationId}}HeaderParams;
+        use crate::dto::params::{{upper_camel operation.operationId}}Cookie;
         {{else}}
-            use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
-        {{/unless}}{{else}}
-            use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+        use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
         {{/if}}
         use crate::client::Client;
 
@@ -150,7 +149,13 @@ impl {{upper_camel operation.operationId}}FormProcessor {
                 {{upper_camel operation.operationId}}PathParams::new(),
                 {{/if}}
                 EmptyQueryParams {},
-                {{#if operation.security}}{{#unless cookieAuth}}AuthHeaderParams::new(auth_token){{else}}EmptyHeaderParams {}{{/unless}}{{else}}EmptyHeaderParams {}{{/if}},
+                {{#if cookieAuthNames}}{{upper_camel operation.operationId}}HeaderParams {
+                    cookie: {{upper_camel operation.operationId}}Cookie {
+                        {{#each cookieAuthNames}}
+                        {{this}}: None,
+                        {{/each}}
+                    },
+                }{{else}}EmptyHeaderParams {}{{/if}},
             ),
         );
 

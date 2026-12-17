@@ -1,16 +1,18 @@
 use crate::dto::path_params::MemberRegistersWithPasswordPathParams;
-use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+use argentum_rest_infrastructure::data_type::HttpHeaderParams;
 use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
+use serde::Deserialize;
+use serde_valid::Validate;
 
 //TODO: query params generator
 pub struct MemberRegistersWithPasswordParams {
-    pub headers: EmptyHeaderParams,
+    pub headers: MemberRegistersWithPasswordHeaderParams,
     pub path: MemberRegistersWithPasswordPathParams,
     pub query: EmptyQueryParams,
 }
 
 impl HttpParams for MemberRegistersWithPasswordParams {
-    type Headers = EmptyHeaderParams;
+    type Headers = MemberRegistersWithPasswordHeaderParams;
     type Path = MemberRegistersWithPasswordPathParams;
     type Query = EmptyQueryParams;
 
@@ -33,4 +35,18 @@ impl HttpParams for MemberRegistersWithPasswordParams {
     fn headers(&self) -> &Self::Headers {
         &self.headers
     }
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct MemberRegistersWithPasswordHeaderParams {
+    pub cookie: MemberRegistersWithPasswordCookie,
+}
+
+impl HttpHeaderParams for MemberRegistersWithPasswordHeaderParams {
+    const COOKIE_NAMES: &'static [&'static str] = &["ag_guest_session_token"];
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct MemberRegistersWithPasswordCookie {
+    pub ag_guest_session_token: Option<String>,
 }

@@ -1,21 +1,10 @@
-use std::sync::Arc;
-
-use crate::generator::AuthCookieNameResolver;
 use argentum_openapi_infrastructure::data_type::SpecificationRoot;
 
-pub(crate) struct OasYamlGenerator {
-    auth_cookie_name_resolver: Arc<AuthCookieNameResolver>,
-}
+pub(crate) struct OasYamlGenerator;
 
 const PATH: &str = "api-spec/openapi.yaml";
 
 impl OasYamlGenerator {
-    pub fn new(auth_cookie_name_resolver: Arc<AuthCookieNameResolver>) -> Self {
-        Self {
-            auth_cookie_name_resolver,
-        }
-    }
-
     pub fn generate(&self, base_output_path: &str, spec: &SpecificationRoot) -> Result<(), String> {
         let file_path = base_output_path.to_owned() + PATH;
 
@@ -32,8 +21,7 @@ impl OasYamlGenerator {
             .open(file_path)
             .map_err(|e| format!("Can't open file. Error: {e}"))?;
 
-        let spec = self.auth_cookie_name_resolver.resolve_spec(spec);
-        serde_yaml_ng::to_writer(f, &spec)
+        serde_yaml_ng::to_writer(f, spec)
             .map_err(|e| format!("Can't write yaml file. Error: {e}"))?;
 
         Ok(())

@@ -18,6 +18,7 @@ use crate::use_case::guest_registers::GuestRegistersUc;
 use crate::use_case::member_confirms_email::MemberConfirmsEmailUcTrait;
 use crate::use_case::member_deletes_account::MemberDeletesAccountUc;
 use crate::use_case::member_logins_with_password::MemberLoginsWithPasswordUc;
+use crate::use_case::member_logs_out::MemberLogsOutUc;
 use crate::use_case::member_registers_with_password::MemberRegistersWithPasswordUc;
 use crate::use_case::restore_password::guest_requests_restore_token::GuestRequestsRestoreTokenUc;
 use crate::use_case::restore_password::guest_with_token_changes_password::GuestWithTokenChangesPasswordUc;
@@ -197,11 +198,18 @@ pub fn user_account_business_provide<I, L>(
         )))
     });
 
+    container.provide_factory::<MemberLogsOutUc<I>, _>(|c| {
+        let session_repository = c.resolve::<dyn SessionRepositoryTrait<Id = I>>()?;
+
+        Ok(Arc::new(MemberLogsOutUc::new(session_repository)))
+    });
+
     container.provide_factory::<GuestWithTokenChangesPasswordUc<I, L>, _>(move |c| {
         let member_repository = c.resolve::<dyn MemberRepositoryTrait<Id = I>>()?;
         let restore_password_token_repository =
             c.resolve::<dyn RestorePasswordTokenRepositoryTrait<Id = I>>()?;
         let credential_writer = c.resolve::<dyn PasswordCredentialWriterTrait<Id = I>>()?;
+        let session_repository = c.resolve::<dyn SessionRepositoryTrait<Id = I>>()?;
         let password_specification = c.resolve::<StrongPasswordSpecification>()?;
         let logger = c.resolve::<L>()?;
 
@@ -209,6 +217,7 @@ pub fn user_account_business_provide<I, L>(
             member_repository,
             restore_password_token_repository,
             credential_writer,
+            session_repository,
             password_specification,
             restore_password_token_ttl,
             logger,

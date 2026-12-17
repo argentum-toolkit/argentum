@@ -1,6 +1,8 @@
 use crate::dto::path_params::{{upper_camel operation.operationId }}PathParams;
-{{#if hasHeaderAuth ~}}
-    use argentum_rest_infrastructure::data_type::AuthHeaderParams;
+{{#if cookieAuthNames ~}}
+    use argentum_rest_infrastructure::data_type::HttpHeaderParams;
+    use serde::Deserialize;
+    use serde_valid::Validate;
 {{else}}
     use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
 {{/if}}
@@ -8,13 +10,13 @@ use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
 
 //TODO: query params generator
 pub struct {{upper_camel operation.operationId }}Params {
-    pub headers: {{#if hasHeaderAuth }}AuthHeaderParams{{else}}EmptyHeaderParams{{/if}},
+    pub headers: {{#if cookieAuthNames}}{{upper_camel operation.operationId }}HeaderParams{{else}}EmptyHeaderParams{{/if}},
     pub path: {{upper_camel  operation.operationId }}PathParams,
     pub query: EmptyQueryParams,
 }
 
 impl HttpParams for {{upper_camel  operation.operationId }}Params {
-    type Headers = {{#if hasHeaderAuth }}AuthHeaderParams{{else}}EmptyHeaderParams{{/if}};
+    type Headers = {{#if cookieAuthNames}}{{upper_camel operation.operationId }}HeaderParams{{else}}EmptyHeaderParams{{/if}};
     type Path = {{upper_camel  operation.operationId }}PathParams;
     type Query = EmptyQueryParams;
 
@@ -34,3 +36,21 @@ impl HttpParams for {{upper_camel  operation.operationId }}Params {
         &self.headers
     }
 }
+
+{{#if cookieAuthNames ~}}
+#[derive(Debug, Deserialize, Validate)]
+pub struct {{upper_camel operation.operationId }}HeaderParams {
+    pub cookie: {{upper_camel operation.operationId }}Cookie,
+}
+
+impl HttpHeaderParams for {{upper_camel operation.operationId }}HeaderParams {
+    const COOKIE_NAMES: &'static [&'static str] = &[{{#each cookieAuthNames}}"{{this}}", {{/each}}];
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct {{upper_camel operation.operationId }}Cookie {
+    {{#each cookieAuthNames}}
+    pub {{this}}: Option<String>,
+    {{/each}}
+}
+{{/if}}

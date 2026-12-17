@@ -13,11 +13,7 @@ where
     I: Id + 'static,
     L: LoggerTrait + 'static,
 {
-    container.provide_factory::<CookieService, _>(|_c| {
-        let prefix = std::env::var("ARGENTUM_AUTH_COOKIE_PREFIX")
-            .unwrap_or_else(|_| CookieService::DEFAULT_PREFIX.to_string());
-        Ok(Arc::new(CookieService::new(prefix)))
-    });
+    container.provide_factory::<CookieService, _>(|_c| Ok(Arc::new(CookieService::new())));
 
     container.provide_factory::<ValidationErrorTransformer, _>(|_c| {
         Ok(Arc::new(ValidationErrorTransformer::new()))

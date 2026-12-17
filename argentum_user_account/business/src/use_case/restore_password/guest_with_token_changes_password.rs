@@ -5,6 +5,7 @@ use crate::use_case::restore_password::error::RestorePasswordError;
 
 use argentum_log_business::LoggerTrait;
 use argentum_standard_business::data_type::id::Id;
+use argentum_user_business::repository::session_repository::SessionRepositoryTrait;
 use argentum_user_business::repository::user_repository::MemberRepositoryTrait;
 use secrecy::SecretString;
 use std::sync::Arc;
@@ -19,6 +20,7 @@ where
     user_repository: Arc<dyn MemberRepositoryTrait<Id = I>>,
     restore_password_token_repository: Arc<dyn RestorePasswordTokenRepositoryTrait<Id = I>>,
     credential_writer: Arc<dyn PasswordCredentialWriterTrait<Id = I>>,
+    session_repository: Arc<dyn SessionRepositoryTrait<Id = I>>,
     password_specification: Arc<StrongPasswordSpecification>,
 
     token_ttl: u32, //configurable ttl in seconds
@@ -34,6 +36,7 @@ where
         user_repository: Arc<dyn MemberRepositoryTrait<Id = I>>,
         restore_password_token_repository: Arc<dyn RestorePasswordTokenRepositoryTrait<Id = I>>,
         credential_writer: Arc<dyn PasswordCredentialWriterTrait<Id = I>>,
+        session_repository: Arc<dyn SessionRepositoryTrait<Id = I>>,
         password_specification: Arc<StrongPasswordSpecification>,
         token_ttl: u32,
         logger: Arc<L>,
@@ -42,6 +45,7 @@ where
             user_repository,
             restore_password_token_repository,
             credential_writer,
+            session_repository,
             password_specification,
             token_ttl,
             logger,
@@ -98,6 +102,11 @@ where
                 .warning(format!("Restore password token is not deleted. {e:?}"));
         }
 
+        if let Err(e) = self.session_repository.delete_users_sessions(user.id).await {
+            self.logger
+                .warning(format!("User sessions are not deleted. {e:?}"));
+        }
+
         Ok(())
     }
 }
@@ -124,6 +133,7 @@ mod tests {
     use argentum_user_business::data_type::builder::NameBuilder;
     use argentum_user_business::entity::user::Member;
     use argentum_user_business::mock::repository::member_repository_mock::MemberRepositoryMock;
+    use argentum_user_business::mock::repository::session_repository_mock::SessionRepositoryMock;
     use argentum_user_business::repository::user_repository::MemberRepositoryTrait;
     use std::error::Error;
     use std::sync::Arc;
@@ -151,6 +161,7 @@ mod tests {
             user_repository.clone(),
             token_repository.clone(),
             credential_writer,
+            Arc::new(SessionRepositoryMock::new()),
             password_specification,
             100.clone(),
             logger.clone(),
@@ -208,6 +219,7 @@ mod tests {
             user_repository.clone(),
             token_repository.clone(),
             credential_writer.clone(),
+            Arc::new(SessionRepositoryMock::new()),
             password_specification,
             1,
             logger.clone(),

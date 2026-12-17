@@ -17,9 +17,9 @@ const ITEM_TEMPLATE: &str = "dto/params.item";
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct ItemData<'a> {
+struct OperationData<'a> {
     operation: &'a Operation,
-    has_header_auth: bool,
+    cookie_auth_names: Vec<String>,
 }
 
 impl ParamsGenerator {
@@ -33,28 +33,25 @@ impl ParamsGenerator {
         }
     }
 
-    fn generate_item(
+    fn operation_data<'a>(
         &self,
-        base_output_path: &str,
-        operation: &Operation,
+        operation: &'a Operation,
         spec: &SpecificationRoot,
-    ) -> Result<(), String> {
+    ) -> Result<OperationData<'a>, String> {
+        Ok(OperationData {
+            operation,
+            cookie_auth_names: self.auth_cookie_name_resolver.resolve(operation, spec)?,
+        })
+    }
+
+    fn generate_item(&self, base_output_path: &str, data: &OperationData) -> Result<(), String> {
         let file_path = format!(
             "/src/dto/params/{}_params.rs",
-            operation.operation_id.to_case(Case::Snake)
+            data.operation.operation_id.to_case(Case::Snake)
         );
 
-        let data = ItemData {
-            operation,
-            has_header_auth: operation.security.is_some()
-                && self
-                    .auth_cookie_name_resolver
-                    .resolve(operation, spec)?
-                    .is_empty(),
-        };
-
         self.renderer
-            .render(base_output_path, ITEM_TEMPLATE, &data, file_path.as_str())?;
+            .render(base_output_path, ITEM_TEMPLATE, data, file_path.as_str())?;
 
         Ok(())
     }
@@ -62,9 +59,9 @@ impl ParamsGenerator {
     fn generate_mod(
         &self,
         base_output_path: &str,
-        operations: Vec<Operation>,
+        operations: &[OperationData],
     ) -> Result<(), String> {
-        let data = HashMap::from([("operations", operations.as_slice())]);
+        let data = HashMap::from([("operations", operations)]);
 
         self.renderer
             .render(base_output_path, MOD_TEMPLATE, data, MOD_PATH)
@@ -72,11 +69,15 @@ impl ParamsGenerator {
 
     pub fn generate(&self, base_output_path: &str, spec: &SpecificationRoot) -> Result<(), String> {
         let operations = spec.operations();
+        let data = operations
+            .iter()
+            .map(|operation| self.operation_data(operation, spec))
+            .collect::<Result<Vec<_>, String>>()?;
 
-        self.generate_mod(base_output_path, operations.clone())?;
+        self.generate_mod(base_output_path, &data)?;
 
-        for operation in operations.into_iter() {
-            self.generate_item(base_output_path, &operation, spec)?;
+        for operation in data.iter() {
+            self.generate_item(base_output_path, operation)?;
         }
 
         Ok(())

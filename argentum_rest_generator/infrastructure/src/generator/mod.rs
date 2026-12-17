@@ -9,7 +9,7 @@ mod loader;
 mod oas_yaml_generator;
 mod openapi_generator;
 mod readme_adoc_generator;
-pub(crate) use auth_cookie_name_resolver::AuthCookieNameResolver;
+pub(crate) use auth_cookie_name_resolver::{AuthCookieNameResolver, is_optional_cookie_auth};
 pub(crate) mod server;
 pub(crate) mod ui;
 

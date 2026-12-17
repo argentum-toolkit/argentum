@@ -1,56 +1,43 @@
 use http::{HeaderMap, HeaderValue, header::SET_COOKIE};
 
-pub struct CookieService {
-    prefix: String,
-}
+#[derive(Default)]
+pub struct CookieService;
 
 impl CookieService {
-    pub const DEFAULT_PREFIX: &'static str = "ag_";
-
-    pub fn new(prefix: impl Into<String>) -> Self {
-        Self {
-            prefix: prefix.into(),
-        }
+    pub fn new() -> Self {
+        Self
     }
 
     pub fn set_auth_cookie(
         &self,
         headers: &mut HeaderMap,
-        canonical_name: &str,
+        name: &str,
         value: &str,
         max_age_seconds: i64,
     ) -> Result<(), http::header::InvalidHeaderValue> {
-        self.append_auth_cookie(headers, canonical_name, value, max_age_seconds)
+        self.append_auth_cookie(headers, name, value, max_age_seconds)
     }
 
     pub fn clear_auth_cookie(
         &self,
         headers: &mut HeaderMap,
-        canonical_name: &str,
+        name: &str,
     ) -> Result<(), http::header::InvalidHeaderValue> {
-        self.append_auth_cookie(headers, canonical_name, "", 0)
+        self.append_auth_cookie(headers, name, "", 0)
     }
 
     fn append_auth_cookie(
         &self,
         headers: &mut HeaderMap,
-        canonical_name: &str,
+        name: &str,
         value: &str,
         max_age_seconds: i64,
     ) -> Result<(), http::header::InvalidHeaderValue> {
         let cookie = format!(
-            "{}={value}; Path=/; Max-Age={max_age_seconds}; SameSite=Lax; HttpOnly; Secure",
-            self.resolve_name(canonical_name)
+            "{name}={value}; Path=/; Max-Age={max_age_seconds}; SameSite=Lax; HttpOnly; Secure"
         );
         headers.append(SET_COOKIE, HeaderValue::from_str(&cookie)?);
         Ok(())
-    }
-
-    fn resolve_name(&self, canonical_name: &str) -> String {
-        canonical_name
-            .strip_prefix(Self::DEFAULT_PREFIX)
-            .map(|suffix| format!("{}{suffix}", self.prefix))
-            .unwrap_or_else(|| canonical_name.to_string())
     }
 }
 
@@ -60,8 +47,8 @@ mod tests {
     use http::{HeaderMap, header::SET_COOKIE};
 
     #[test]
-    fn writes_auth_cookie_with_secure_defaults_and_configured_prefix() {
-        let service = CookieService::new("gv_");
+    fn writes_auth_cookie_with_secure_defaults() {
+        let service = CookieService::new();
         let mut headers = HeaderMap::new();
 
         service
@@ -74,7 +61,7 @@ mod tests {
             .unwrap();
 
         let cookie = headers.get(SET_COOKIE).unwrap().to_str().unwrap();
-        assert!(cookie.starts_with("gv_member_session_token=secret-token;"));
+        assert!(cookie.starts_with("ag_member_session_token=secret-token;"));
         assert!(cookie.contains("Path=/"));
         assert!(cookie.contains("Max-Age=3600"));
         assert!(cookie.contains("SameSite=Lax"));
@@ -84,7 +71,7 @@ mod tests {
 
     #[test]
     fn clears_cookie_and_keeps_repeated_set_cookie_values_separate() {
-        let service = CookieService::new(CookieService::DEFAULT_PREFIX);
+        let service = CookieService::new();
         let mut headers = HeaderMap::new();
 
         service

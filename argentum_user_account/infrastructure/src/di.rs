@@ -34,6 +34,7 @@ use argentum_user_account_business::repository::{
 };
 
 use argentum_user_account_business::token::{GuestGeneratorTrait, MemberGeneratorTrait};
+use argentum_user_account_business::use_case::member_logs_out::MemberLogsOutUc;
 use argentum_user_account_business::use_case::{
     guest_registers::GuestRegistersUc,
     member_confirms_email::MemberConfirmsEmailUcTrait,
@@ -125,8 +126,9 @@ where
     });
 
     container.provide_factory::<dyn LogoutTrait<Id = UniqueId>, _>(|c| {
+        let uc = c.resolve::<MemberLogsOutUc<UniqueId>>()?;
         let cookie_service = c.resolve::<CookieService>()?;
-        Ok(Arc::new(LogoutHandler::new(cookie_service)))
+        Ok(Arc::new(LogoutHandler::new(uc, cookie_service)))
     });
 
     container.provide_factory::<dyn GuestRegistersTrait<Id = UniqueId>, _>(|c| {

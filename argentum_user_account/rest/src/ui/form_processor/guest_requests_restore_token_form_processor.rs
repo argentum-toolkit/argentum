@@ -86,7 +86,8 @@ impl GuestRequestsRestoreTokenFormProcessor {
         mut disabled: Signal<bool>,
     ) {
         use crate::client::Client;
-        use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+        use crate::dto::params::GuestRequestsRestoreTokenCookie;
+        use crate::dto::params::GuestRequestsRestoreTokenHeaderParams;
         use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams, HttpRequest};
 
         use crate::dto::operation_response_enum::GuestRequestsRestoreTokenOperationResponseEnum;
@@ -108,7 +109,11 @@ impl GuestRequestsRestoreTokenFormProcessor {
             GuestRequestsRestoreTokenParams::new(
                 GuestRequestsRestoreTokenPathParams::new(),
                 EmptyQueryParams {},
-                EmptyHeaderParams {},
+                GuestRequestsRestoreTokenHeaderParams {
+                    cookie: GuestRequestsRestoreTokenCookie {
+                        ag_guest_session_token: None,
+                    },
+                },
             ),
         );
 

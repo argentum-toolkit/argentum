@@ -1,7 +1,10 @@
 {{#each operations as |operation|~}}
-mod {{snake operation.operationId}}_params;
+mod {{snake operation.operation.operationId}}_params;
 {{/each}}
 
 {{#each operations as |operation|~}}
-pub use {{snake operation.operationId}}_params::{{upper_camel operation.operationId}}Params;
+pub use {{snake operation.operation.operationId}}_params::{{upper_camel operation.operation.operationId}}Params;
+{{#if operation.cookieAuthNames}}
+pub use {{snake operation.operation.operationId}}_params::{ {{upper_camel operation.operation.operationId}}HeaderParams, {{upper_camel operation.operation.operationId}}Cookie };
+{{/if}}
 {{/each}}

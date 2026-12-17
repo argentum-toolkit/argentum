@@ -37,7 +37,10 @@ pub trait HttpPathParams: for<'a> Deserialize<'a> + for<'a> FromJsonSlice<'a> {}
 //TODO: think about alternative for serialize and deserialize
 pub trait HttpQueryParams: for<'a> Deserialize<'a> + for<'a> FromJsonSlice<'a> {}
 
-pub trait HttpHeaderParams: for<'a> Deserialize<'a> + for<'a> FromJsonSlice<'a> {}
+pub trait HttpHeaderParams: for<'a> Deserialize<'a> + for<'a> FromJsonSlice<'a> {
+    /// Cookie names read from the `Cookie` header into the `cookie` object of the params.
+    const COOKIE_NAMES: &'static [&'static str] = &[];
+}
 
 #[derive(Debug, Deserialize, Validate)]
 pub struct EmptyPathParams {}
@@ -53,19 +56,6 @@ impl HttpQueryParams for EmptyQueryParams {}
 pub struct EmptyHeaderParams {}
 
 impl HttpHeaderParams for EmptyHeaderParams {}
-
-#[derive(Debug, Deserialize, Validate)]
-pub struct AuthHeaderParams {
-    pub authorization: String,
-}
-
-impl AuthHeaderParams {
-    pub fn new(authorization: String) -> Self {
-        Self { authorization }
-    }
-}
-
-impl HttpHeaderParams for AuthHeaderParams {}
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct EmptyRequestBody {}

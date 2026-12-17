@@ -8,20 +8,12 @@ pub struct SecurityRepository {
 
 impl SecurityRepository {
     pub fn new(local_storage: Storage) -> Self {
-        let _ = local_storage.delete("x_auth_token");
-        let _ = local_storage.delete("x_auth_user_token");
         Self { local_storage }
     }
 
     pub fn clear(&self) {
-        for key in [
-            "x_auth_token",
-            "x_auth_user_token",
-            "x_auth_user_id",
-            "x_auth_guest_session",
-        ] {
-            let _ = self.local_storage.delete(key);
-        }
+        let _ = self.local_storage.delete("x_auth_user_id");
+        let _ = self.local_storage.delete("x_auth_guest_session");
     }
 
     pub fn read(&self) -> Option<Security> {

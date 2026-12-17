@@ -18,6 +18,7 @@ const ITEM_TEMPLATE: &str = "ui/form_processor.item";
 struct Data<'a> {
     operation: &'a Operation,
     cookie_auth: bool,
+    cookie_auth_names: Vec<String>,
     schema_name: Option<String>,
     need_path_params: bool,
     response_names: BTreeMap<String, String>,
@@ -106,13 +107,12 @@ impl FormProcessorGenerator {
             }
         };
 
-        let cookie_auth = !self
-            .auth_cookie_name_resolver
-            .resolve(operation, spec)?
-            .is_empty();
+        let cookie_auth_names = self.auth_cookie_name_resolver.resolve(operation, spec)?;
+        let cookie_auth = !cookie_auth_names.is_empty();
         let data = Data {
             operation,
             cookie_auth,
+            cookie_auth_names,
             schema_name,
             need_path_params,
             response_names,

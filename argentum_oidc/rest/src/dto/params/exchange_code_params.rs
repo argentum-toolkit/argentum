@@ -1,16 +1,18 @@
 use crate::dto::path_params::ExchangeCodePathParams;
-use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+use argentum_rest_infrastructure::data_type::HttpHeaderParams;
 use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
+use serde::Deserialize;
+use serde_valid::Validate;
 
 //TODO: query params generator
 pub struct ExchangeCodeParams {
-    pub headers: EmptyHeaderParams,
+    pub headers: ExchangeCodeHeaderParams,
     pub path: ExchangeCodePathParams,
     pub query: EmptyQueryParams,
 }
 
 impl HttpParams for ExchangeCodeParams {
-    type Headers = EmptyHeaderParams;
+    type Headers = ExchangeCodeHeaderParams;
     type Path = ExchangeCodePathParams;
     type Query = EmptyQueryParams;
 
@@ -33,4 +35,18 @@ impl HttpParams for ExchangeCodeParams {
     fn headers(&self) -> &Self::Headers {
         &self.headers
     }
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct ExchangeCodeHeaderParams {
+    pub cookie: ExchangeCodeCookie,
+}
+
+impl HttpHeaderParams for ExchangeCodeHeaderParams {
+    const COOKIE_NAMES: &'static [&'static str] = &["ag_guest_session_token"];
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct ExchangeCodeCookie {
+    pub ag_guest_session_token: Option<String>,
 }

@@ -81,6 +81,10 @@ paths:
       operationId: Logout
       tags:
       - user-account
+      security:
+      - {}
+      - memberSessionCookie: []
+      - guestSessionCookie: []
       summary: Log out from this browser
       responses:
         '204':

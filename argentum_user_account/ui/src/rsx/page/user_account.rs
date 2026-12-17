@@ -8,11 +8,11 @@ pub fn UserAccount() -> Element {
     let mut details = {
         use crate::security::ClientSideAuthenticator;
         use argentum_rest_infrastructure::data_type::{
-            EmptyHeaderParams, EmptyQueryParams, EmptyRequestBody, HttpParams, HttpRequest,
+            EmptyQueryParams, EmptyRequestBody, HttpParams, HttpRequest,
         };
         use argentum_user_rest::client::Client;
         use argentum_user_rest::dto::operation_response_enum::GetUserOperationResponseEnum;
-        use argentum_user_rest::dto::params::GetUserParams;
+        use argentum_user_rest::dto::params::{GetUserCookie, GetUserHeaderParams, GetUserParams};
         use argentum_user_rest::dto::path_params::GetUserPathParams;
         use argentum_user_rest::dto::request::GetUserRequest;
         use argentum_user_rest::dto::response::GetUserOkResponse;
@@ -27,7 +27,11 @@ pub fn UserAccount() -> Element {
                 GetUserParams::new(
                     GetUserPathParams::new(id),
                     EmptyQueryParams {},
-                    EmptyHeaderParams {},
+                    GetUserHeaderParams {
+                        cookie: GetUserCookie {
+                            ag_member_session_token: None,
+                        },
+                    },
                 ),
             );
 

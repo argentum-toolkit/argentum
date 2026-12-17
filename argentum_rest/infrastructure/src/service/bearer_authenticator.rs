@@ -1,5 +1,3 @@
-use crate::data_type::AuthHeaderParams;
-use crate::data_type::Cookie;
 use crate::data_type::error::{HttpError, InternalServerError, Unauthorized};
 use argentum_standard_business::data_type::id::Id;
 use argentum_user_business::entity::user::User;
@@ -35,30 +33,16 @@ where
         Self { uc }
     }
 
-    pub async fn auth(&self, headers: &AuthHeaderParams) -> Result<User<I>, HttpError> {
-        let header = headers.authorization.clone();
-
-        match header.find("Bearer ") {
-            Some(0) => (),
-            _ => {
-                return Err(HttpError::Unauthorized(Unauthorized::new(
-                    "The expected format of `Authorization` header is `Bearer {token}`",
-                )));
-            }
-        }
-
-        let token: String = header.chars().skip(7).collect();
-
-        self.auth_token(TokenKind::Member, &token).await
-    }
-
-    pub async fn auth_tokens(&self, cookies: &[Cookie]) -> Result<User<I>, HttpError> {
-        for cookie in cookies {
-            let Some(kind) = token_kind_by_cookie_name(&cookie.name) else {
+    pub async fn auth_tokens(
+        &self,
+        cookies: &[(&str, Option<String>)],
+    ) -> Result<User<I>, HttpError> {
+        for (name, value) in cookies {
+            let (Some(kind), Some(value)) = (token_kind_by_cookie_name(name), value) else {
                 continue;
             };
 
-            match self.auth_token(kind, &cookie.value).await {
+            match self.auth_token(kind, value).await {
                 Ok(user) => return Ok(user),
                 Err(HttpError::Unauthorized(_)) => {}
                 Err(error) => return Err(error),
@@ -86,7 +70,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::BearerAuthenticator;
-    use crate::data_type::Cookie;
+    use crate::data_type::error::HttpError;
     use argentum_standard_business::data_type::EmailAddress;
     use argentum_standard_business::data_type::id::{IdFactory, UIntId};
     use argentum_standard_business::mock::data_type::id_factory::IdFactoryMock;
@@ -175,7 +159,7 @@ mod tests {
         let authenticator = authenticator_with_guest_session().await?;
 
         let user = authenticator
-            .auth_tokens(&[Cookie::new(GUEST_COOKIE, "guest")])
+            .auth_tokens(&[(GUEST_COOKIE, Some("guest".to_string()))])
             .await
             .map_err(|_| "Guest is not authenticated".to_string())?;
 
@@ -188,11 +172,23 @@ mod tests {
         let authenticator = authenticator_with_member_session().await?;
 
         let user = authenticator
-            .auth_tokens(&[Cookie::new(MEMBER_COOKIE, MEMBER_TOKEN)])
+            .auth_tokens(&[(MEMBER_COOKIE, Some(MEMBER_TOKEN.to_string()))])
             .await
             .map_err(|_| "Member is not authenticated".to_string())?;
 
         assert!(matches!(user, User::Member(_)));
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn missing_cookie_values_are_unauthorized() -> Result<(), String> {
+        let authenticator = authenticator_with_guest_session().await?;
+
+        let result = authenticator
+            .auth_tokens(&[(GUEST_COOKIE, None), (MEMBER_COOKIE, None)])
+            .await;
+
+        assert!(matches!(result, Err(HttpError::Unauthorized(_))));
         Ok(())
     }
 
@@ -202,8 +198,8 @@ mod tests {
 
         let user = authenticator
             .auth_tokens(&[
-                Cookie::new(MEMBER_COOKIE, "wrong-token"),
-                Cookie::new(GUEST_COOKIE, "guest"),
+                (MEMBER_COOKIE, Some("wrong-token".to_string())),
+                (GUEST_COOKIE, Some("guest".to_string())),
             ])
             .await
             .map_err(|_| "Second candidate is not authenticated".to_string())?;

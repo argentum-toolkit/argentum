@@ -42,7 +42,7 @@ impl RequestTransformer {
         let header_result = self
             .header_params_extractor
             .extract::<<<R as HttpRequest>::Params as HttpParams>::Headers>(
-            request.get_headers().clone(),
+            request.get_headers(),
         );
 
         let (header_params, header_violations) = match header_result {
@@ -88,5 +88,173 @@ impl RequestTransformer {
                 header_violations,
             )))
         }
+    }
+}
+
+#[cfg(all(test, feature = "server"))]
+mod tests {
+    use super::RequestTransformer;
+    use crate::data_type::{
+        EmptyRequestBody, HttpHeaderParams, HttpParams, HttpPathParams, HttpQueryParams,
+        HttpRequest, RequestTrait,
+    };
+    use crate::service::{
+        HeaderParamsExtractor, PathParamsExtractor, QueryParamsExtractor, SchemaExtractor,
+        ValidationErrorTransformer,
+    };
+    use async_trait::async_trait;
+    use hyper::header::{COOKIE, HeaderValue};
+    use hyper::{Error, HeaderMap, Method};
+    use serde::Deserialize;
+    use serde_valid::Validate;
+    use std::collections::HashMap;
+    use std::sync::Arc;
+
+    #[derive(Debug, Deserialize, Validate)]
+    struct Cookies {
+        pub ag_session: Option<String>,
+    }
+
+    #[derive(Debug, Deserialize, Validate)]
+    struct SessionHeaders {
+        pub cookie: Cookies,
+    }
+
+    impl HttpHeaderParams for SessionHeaders {
+        const COOKIE_NAMES: &'static [&'static str] = &["ag_session"];
+    }
+
+    #[derive(Debug, Deserialize, Validate)]
+    struct NoPath {}
+
+    impl HttpPathParams for NoPath {}
+
+    #[derive(Debug, Deserialize, Validate)]
+    struct NoQuery {}
+
+    impl HttpQueryParams for NoQuery {}
+
+    struct SessionParams {
+        headers: SessionHeaders,
+        path: NoPath,
+        query: NoQuery,
+    }
+
+    impl HttpParams for SessionParams {
+        type Headers = SessionHeaders;
+        type Path = NoPath;
+        type Query = NoQuery;
+
+        fn new(path: NoPath, query: NoQuery, headers: SessionHeaders) -> Self {
+            Self {
+                headers,
+                path,
+                query,
+            }
+        }
+
+        fn path(&self) -> &NoPath {
+            &self.path
+        }
+
+        fn query(&self) -> &NoQuery {
+            &self.query
+        }
+
+        fn headers(&self) -> &SessionHeaders {
+            &self.headers
+        }
+    }
+
+    struct SessionRequest {
+        body: EmptyRequestBody,
+        params: SessionParams,
+    }
+
+    impl HttpRequest for SessionRequest {
+        type Body = EmptyRequestBody;
+        type Params = SessionParams;
+
+        fn new(body: EmptyRequestBody, params: SessionParams) -> Self {
+            Self { body, params }
+        }
+
+        fn body(&self) -> &EmptyRequestBody {
+            &self.body
+        }
+
+        fn params(&self) -> &SessionParams {
+            &self.params
+        }
+    }
+
+    struct RawRequest {
+        headers: HeaderMap,
+    }
+
+    #[async_trait]
+    impl RequestTrait for RawRequest {
+        async fn fetch_body(self) -> Result<Vec<u8>, Error> {
+            Ok(vec![])
+        }
+
+        fn method(&self) -> &Method {
+            &Method::POST
+        }
+
+        fn get_headers(&self) -> &HeaderMap {
+            &self.headers
+        }
+    }
+
+    fn transformer() -> RequestTransformer {
+        let validation = Arc::new(ValidationErrorTransformer::new());
+        RequestTransformer::new(
+            Arc::new(SchemaExtractor::new()),
+            Arc::new(HeaderParamsExtractor::new(validation.clone())),
+            Arc::new(PathParamsExtractor::new(validation.clone())),
+            Arc::new(QueryParamsExtractor::new(validation)),
+        )
+    }
+
+    fn request_with_cookie(cookie: &'static str) -> RawRequest {
+        let mut headers = HeaderMap::new();
+        headers.insert(COOKIE, HeaderValue::from_static(cookie));
+        RawRequest { headers }
+    }
+
+    #[tokio::test]
+    async fn present_cookie_is_passed_to_typed_params() {
+        let result: Result<SessionRequest, _> = transformer()
+            .transform(
+                request_with_cookie("ag_session=token"),
+                HashMap::new(),
+                HashMap::new(),
+            )
+            .await;
+
+        let Ok(req) = result else {
+            panic!("request with the cookie should transform");
+        };
+        assert_eq!(
+            req.params.headers.cookie.ag_session,
+            Some("token".to_string())
+        );
+    }
+
+    #[tokio::test]
+    async fn absent_cookie_is_none_and_not_a_bad_request() {
+        let result: Result<SessionRequest, _> = transformer()
+            .transform(
+                request_with_cookie("other=1"),
+                HashMap::new(),
+                HashMap::new(),
+            )
+            .await;
+
+        let Ok(req) = result else {
+            panic!("a missing cookie must not be a 400");
+        };
+        assert_eq!(req.params.headers.cookie.ag_session, None);
     }
 }

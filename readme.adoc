@@ -147,12 +147,6 @@ cargo install dioxus-cli
 == TODO
 
 === V0.4
-* OIDC
-** Add support of refresh token
-** revoke sesion after password reset
-** if logout if oidc providers (google or github) dropped session
-** check if logout revokes session
-** change/set password
 
 * Component generator
 ** add examples into readme.adoc
@@ -201,6 +195,10 @@ cargo install dioxus-cli
 ** Document and configure request/connection timeouts
 ** Document and configure request body size limits
 ** Implement graceful shutdown
+
+* OIDC
+** logout if oidc providers (google or github) dropped session
+** change/set password
 
 * notifications
 * macro for creation Id types (for user, for account for event)

@@ -16,6 +16,7 @@ pub trait SessionRepositoryTrait: Send + Sync {
     async fn save(&self, session: &Session<Self::Id>) -> Result<(), SessionRepositoryError>;
 
     async fn delete_users_sessions(&self, user_id: Self::Id) -> Result<(), SessionRepositoryError>;
+    async fn delete_by_token(&self, token: &str) -> Result<(), SessionRepositoryError>;
 }
 
 #[derive(thiserror::Error, Debug, Clone)]

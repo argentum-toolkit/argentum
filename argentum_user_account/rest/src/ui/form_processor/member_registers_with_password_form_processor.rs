@@ -86,7 +86,8 @@ impl MemberRegistersWithPasswordFormProcessor {
         mut disabled: Signal<bool>,
     ) {
         use crate::client::Client;
-        use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+        use crate::dto::params::MemberRegistersWithPasswordCookie;
+        use crate::dto::params::MemberRegistersWithPasswordHeaderParams;
         use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams, HttpRequest};
 
         use crate::dto::operation_response_enum::MemberRegistersWithPasswordOperationResponseEnum;
@@ -108,7 +109,11 @@ impl MemberRegistersWithPasswordFormProcessor {
             MemberRegistersWithPasswordParams::new(
                 MemberRegistersWithPasswordPathParams::new(),
                 EmptyQueryParams {},
-                EmptyHeaderParams {},
+                MemberRegistersWithPasswordHeaderParams {
+                    cookie: MemberRegistersWithPasswordCookie {
+                        ag_guest_session_token: None,
+                    },
+                },
             ),
         );
 

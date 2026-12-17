@@ -1,16 +1,18 @@
 use crate::dto::path_params::GetUserPathParams;
-use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+use argentum_rest_infrastructure::data_type::HttpHeaderParams;
 use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
+use serde::Deserialize;
+use serde_valid::Validate;
 
 //TODO: query params generator
 pub struct GetUserParams {
-    pub headers: EmptyHeaderParams,
+    pub headers: GetUserHeaderParams,
     pub path: GetUserPathParams,
     pub query: EmptyQueryParams,
 }
 
 impl HttpParams for GetUserParams {
-    type Headers = EmptyHeaderParams;
+    type Headers = GetUserHeaderParams;
     type Path = GetUserPathParams;
     type Query = EmptyQueryParams;
 
@@ -33,4 +35,18 @@ impl HttpParams for GetUserParams {
     fn headers(&self) -> &Self::Headers {
         &self.headers
     }
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct GetUserHeaderParams {
+    pub cookie: GetUserCookie,
+}
+
+impl HttpHeaderParams for GetUserHeaderParams {
+    const COOKIE_NAMES: &'static [&'static str] = &["ag_member_session_token"];
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct GetUserCookie {
+    pub ag_member_session_token: Option<String>,
 }

@@ -90,7 +90,8 @@ impl MemberDeletesAccountFormProcessor {
         mut disabled: Signal<bool>,
     ) {
         use crate::client::Client;
-        use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+        use crate::dto::params::MemberDeletesAccountCookie;
+        use crate::dto::params::MemberDeletesAccountHeaderParams;
         use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams, HttpRequest};
 
         use crate::dto::operation_response_enum::MemberDeletesAccountOperationResponseEnum;
@@ -108,7 +109,15 @@ impl MemberDeletesAccountFormProcessor {
 
         let req = MemberDeletesAccountRequest::new(
             values().into(),
-            MemberDeletesAccountParams::new(path_params, EmptyQueryParams {}, EmptyHeaderParams {}),
+            MemberDeletesAccountParams::new(
+                path_params,
+                EmptyQueryParams {},
+                MemberDeletesAccountHeaderParams {
+                    cookie: MemberDeletesAccountCookie {
+                        ag_member_session_token: None,
+                    },
+                },
+            ),
         );
 
         let res = client.read().member_deletes_account(req).await;

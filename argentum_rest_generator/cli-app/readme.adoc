@@ -64,7 +64,7 @@ Or you can generate via `cargo run` (sources should be cloned)
 ----
 cd argentum/argentum_rest_generator/cli-app
 
-cargo run -- --input ../argentum_user_account/api-doc/openapi.yaml --output ../argentum_user_account/rest/ --component-name user_account -p argentum_user_account_rest
+cargo run -- --input ../../argentum_user_account/api-doc/openapi.yaml --output ../../argentum_user_account/rest/ --component-name user_account -p argentum_user_account_rest
 ----
 
 === Argentum path
@@ -105,4 +105,3 @@ When omitted, the crate is named `<component>_rest`.
 - Schemas supports only Object type (Array, AnyOf, AllOf are not implemented yet)
 - we don't use OpenAPI tags.
 If you need similar functionality, we would like to recommend split your API to packages
-

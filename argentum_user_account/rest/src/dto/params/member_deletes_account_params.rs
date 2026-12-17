@@ -1,16 +1,18 @@
 use crate::dto::path_params::MemberDeletesAccountPathParams;
-use argentum_rest_infrastructure::data_type::EmptyHeaderParams;
+use argentum_rest_infrastructure::data_type::HttpHeaderParams;
 use argentum_rest_infrastructure::data_type::{EmptyQueryParams, HttpParams};
+use serde::Deserialize;
+use serde_valid::Validate;
 
 //TODO: query params generator
 pub struct MemberDeletesAccountParams {
-    pub headers: EmptyHeaderParams,
+    pub headers: MemberDeletesAccountHeaderParams,
     pub path: MemberDeletesAccountPathParams,
     pub query: EmptyQueryParams,
 }
 
 impl HttpParams for MemberDeletesAccountParams {
-    type Headers = EmptyHeaderParams;
+    type Headers = MemberDeletesAccountHeaderParams;
     type Path = MemberDeletesAccountPathParams;
     type Query = EmptyQueryParams;
 
@@ -33,4 +35,18 @@ impl HttpParams for MemberDeletesAccountParams {
     fn headers(&self) -> &Self::Headers {
         &self.headers
     }
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct MemberDeletesAccountHeaderParams {
+    pub cookie: MemberDeletesAccountCookie,
+}
+
+impl HttpHeaderParams for MemberDeletesAccountHeaderParams {
+    const COOKIE_NAMES: &'static [&'static str] = &["ag_member_session_token"];
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct MemberDeletesAccountCookie {
+    pub ag_member_session_token: Option<String>,
 }

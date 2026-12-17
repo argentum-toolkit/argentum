@@ -11,60 +11,60 @@ externalDocs:
   description: Find more info here
   url: https://gitlab.com/argentum-toolkit/argentum
 servers:
-  - description: Dev API Server with CORS
-    url: http://localhost:{port}/{basePath}
-    variables:
-      basePath:
-        default: api/v1
-      port:
-        default: "8082"
-        enum:
-          - "8082"
-  - description: The production API server
-    url: http://localhost:{port}/{basePath}
-    variables:
-      basePath:
-        default: api/v1
-      port:
-        default: "8080"
-        enum:
-          - "80"
-          - "8080"
+- description: Dev API Server with CORS
+  url: http://localhost:{port}/{basePath}
+  variables:
+    basePath:
+      default: api/v1
+    port:
+      default: '8082'
+      enum:
+      - '8082'
+- description: The production API server
+  url: http://localhost:{port}/{basePath}
+  variables:
+    basePath:
+      default: api/v1
+    port:
+      default: '8080'
+      enum:
+      - '80'
+      - '8080'
 tags:
-  - description: Open ID Connect
-    name: oidc
+- description: Open ID Connect
+  name: oidc
 paths:
   /exchange-code:
     post:
       description: Exchanges the authorization code received after social login and binds the authenticated guest session to the member.
       operationId: exchangeCode
       tags:
-        - oidc
+      - oidc
       security:
-        - guestSessionCookie: []
+      - guestSessionCookie: []
       requestBody:
-        $ref: "#/components/requestBodies/ExchangeCodeRequestBody"
+        $ref: '#/components/requestBodies/ExchangeCodeRequestBody'
       summary: Exchange OAuth authorization code for a member session
       responses:
-        "201":
-          $ref: "#/components/responses/CodeExchangedSuccessfully"
-        "400":
-          $ref: "#/components/responses/400"
-        "401":
-          $ref: "#/components/responses/401"
+        '201':
+          $ref: '#/components/responses/CodeExchangedSuccessfully'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
 components:
   requestBodies:
     ExchangeCodeRequestBody:
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ExchangeCodeSchema"
+            $ref: '#/components/schemas/ExchangeCodeSchema'
       description: Data required to exchange code
       required: true
   schemas:
     ExchangeCodeResult:
       required:
-        - userId
+      - userId
       properties:
         userId:
           example: 12345678-1234-1234-1234-123456789abc
@@ -74,9 +74,9 @@ components:
       type: object
     ExchangeCodeSchema:
       required:
-        - code
-        - provider
-        - codeVerifier
+      - code
+      - provider
+      - codeVerifier
       properties:
         code:
           example: abc123def456
@@ -95,11 +95,11 @@ components:
       title: Schema for error response
       description: RFC 7807 Problem Details for HTTP APIs
       required:
-        - status
-        - title
+      - status
+      - title
       properties:
         status:
-          example: "401"
+          example: '401'
           maximum: 599.0
           minimum: 400.0
           type: integer
@@ -113,14 +113,14 @@ components:
         detail:
           type: string
         body:
-          $ref: "#/components/schemas/Violation"
+          $ref: '#/components/schemas/Violation'
       type: object
     Violation:
       properties:
         errors:
-          $ref: "#/components/schemas/ViolationErrors"
+          $ref: '#/components/schemas/ViolationErrors'
         items:
-          $ref: "#/components/schemas/ViolationItems"
+          $ref: '#/components/schemas/ViolationItems'
       type: object
     ViolationErrors:
       items:
@@ -129,25 +129,25 @@ components:
     ViolationItems:
       type: object
       additionalProperties:
-        $ref: "#/components/schemas/Violation"
+        $ref: '#/components/schemas/Violation'
   responses:
-    "400":
+    '400':
       content:
         application/problem+json:
           schema:
-            $ref: "#/components/schemas/ProblemDetail"
+            $ref: '#/components/schemas/ProblemDetail'
       description: Bad request
-    "401":
+    '401':
       content:
         application/problem+json:
           schema:
-            $ref: "#/components/schemas/ProblemDetail"
+            $ref: '#/components/schemas/ProblemDetail'
       description: Unauthorized
     CodeExchangedSuccessfully:
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ExchangeCodeResult"
+            $ref: '#/components/schemas/ExchangeCodeResult'
       headers:
         Set-Cookie:
           description: HttpOnly member session cookie; guest cookie is cleared

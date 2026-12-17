@@ -108,4 +108,13 @@ where
 
         Ok(())
     }
+
+    async fn delete_by_token(&self, token: &str) -> Result<(), SessionRepositoryError> {
+        self.sessions
+            .write()
+            .map_err(|_| SessionRepositoryError::Other(Some(Arc::new(PoisonedLockError))))?
+            .retain(|_, s| s.token != token);
+
+        Ok(())
+    }
 }

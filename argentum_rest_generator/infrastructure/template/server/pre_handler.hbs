@@ -6,17 +6,11 @@ use crate::dto::request::{{upper_camel operation.operationId}}Request;
 use crate::server::handler::{{upper_camel operation.operationId}}Trait;
 {{/each}}
 use argentum_rest_infrastructure::data_type::error::HttpError;
-{{#if cookieAuthEnabled}}
-use argentum_rest_infrastructure::data_type::Cookie;
-{{/if}}
 
 use argentum_rest_infrastructure::data_type::{HttpResponse, RequestTrait};
 use argentum_rest_infrastructure::service::{
 {{#if bearerAuthEnabled}}
     BearerAuthenticator,
-{{/if}}
-{{#if cookieAuthEnabled}}
-    CookieExtractor,
 {{/if}}
     RequestTransformer
 };
@@ -32,9 +26,6 @@ where
     request_transformer: Arc<RequestTransformer>,
     {{#if bearerAuthEnabled}}
         bearer_auth: Arc<BearerAuthenticator<I>>,
-    {{/if}}
-    {{#if cookieAuthEnabled}}
-        cookie_extractor: CookieExtractor,
     {{/if}}
     {{#each operations as |operation|}}
     {{snake operation.operationId}}: Arc<dyn {{upper_camel operation.operationId}}Trait<Id = I>>,
@@ -59,9 +50,6 @@ where
             {{#if bearerAuthEnabled}}
                 bearer_auth,
             {{/if}}
-            {{#if cookieAuthEnabled}}
-                cookie_extractor: CookieExtractor::new(),
-            {{/if}}
             {{#each operations as |operation|}}
                 {{snake operation.operationId}},
             {{/each}}
@@ -75,30 +63,24 @@ where
         raw_path_params: HashMap<&str, &str>,
     ) -> Result<HttpResponse, HttpError> {
         let raw_query_params = HashMap::from([]);
-        {{#if operation.cookieAuthNames}}
-        let cookies: Vec<Cookie> = [{{#each operation.cookieAuthNames}}"{{this}}",{{/each}}]
-            .iter()
-            .filter_map(|name| {
-                self.cookie_extractor
-                    .extract(request.get_headers(), name)
-                    .map(|value| Cookie::new(*name, value))
-            })
-            .collect();
-        {{/if}}
         let req: {{upper_camel operation.operationId}}Request = self
             .request_transformer
             .transform(request, raw_path_params, raw_query_params)
             .await?;
+        {{#if operation.optionalCookieAuth}}
+            let r = self.{{snake operation.operationId}}.handle(req).await?;
+        {{else}}
         {{#if operation.cookieAuthNames}}
+            let cookies = [
+                {{#each operation.cookieAuthNames}}
+                ("{{this}}", req.params.headers.cookie.{{this}}.clone()),
+                {{/each}}
+            ];
             let user = self.bearer_auth.auth_tokens(&cookies).await?;
             let r = self.{{snake operation.operationId}}.handle(req, user).await?;
         {{else}}
-            {{#if operation.security}}
-                let user = self.bearer_auth.auth(&req.params.headers).await?;
-                let r = self.{{snake operation.operationId}}.handle(req, user).await?;
-            {{else}}
-                let r = self.{{snake operation.operationId}}.handle(req).await?;
-            {{/if}}
+            let r = self.{{snake operation.operationId}}.handle(req).await?;
+        {{/if}}
         {{/if}}
 
         let response = r.to_response();

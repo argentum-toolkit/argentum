@@ -44,7 +44,6 @@ impl RequestTrait for Request {
     }
 }
 
-pub use http_request::AuthHeaderParams;
 pub use http_request::EmptyHeaderParams;
 pub use http_request::EmptyPathParams;
 pub use http_request::EmptyQueryParams;
